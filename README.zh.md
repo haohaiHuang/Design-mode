@@ -99,6 +99,8 @@ flowchart TD
 
 装完在 pi 内 `/reload` 或重启。技能真身落在 `~/.agents/skills/design-mode`，`~/.pi/agent/skills/design-mode` 是指向它的软链。
 
+**升级**：本仓库是唯一源。改完在仓库根跑 `./install-design-router.sh` 同步到 `~/.pi/agent/` 与 `~/.agents/skills/`——不要直接改 `~/.agents/skills/design-mode`，它是副本，下次 install 会被覆盖。
+
 ## 结构
 
 ```
@@ -107,7 +109,7 @@ tools/                     10 个确定性工具（lib/ 下是各检查器模块
 extensions/design-router/  pi extension 薄壳 + checks/（测试与 fixtures）+ scripts/（渲染、证据、registry 生成）
 agents/                    design-critic（独立评审子代理）
 docs/                      ARCHIVE / HANDOFF / PLAN / SPEC / BACKLOG / CHANGELOG
-resources/                 设计资源台账
+resources/                 设计资源台账（运行位置 ~/resources/，见其 README）
 ```
 
 ## 验证

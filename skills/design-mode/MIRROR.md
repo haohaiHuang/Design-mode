@@ -80,7 +80,7 @@ cd ~/.agents/skills/design-mode   && for f in $(cd references && find . -name '*
 
 | 副本 | 状态 |
 |---|---|
-| `~/my-pi-skills/extensions/design-router` | 仓库 `haohaiHuang/my-pi-skills`（**PRIVATE**）的工作副本，**手工同步**，非自动管道。2026-12-03 已同步，tag `v1.3.1`，与活树一致 |
+| `~/Design-mode` | 仓库 `haohaiHuang/Design-mode`（**PRIVATE**）的本地副本，**唯一源**。改完跑 `./install-design-router.sh` 同步到 `~/.pi/agent/` 与 `~/.agents/skills/`。2026-12-03 从 my-pi-skills 拆出，与活树一致 |
 | `~/.dsh/.agent-presets/…/design-router` | DSH 死目录（bundle 化后不再被读取），冻结不动 |
 | `~/Desktop/DSH/Chat/Design-Agent/plugins/design-router` | DSH 活插件，**已分家**，不再默认比对 |
 | `~/.dsh/backup/design-router-live-20261105/` | DSH 侧备份，冻结不动 |
@@ -91,7 +91,7 @@ cd ~/.agents/skills/design-mode   && for f in $(cd references && find . -name '*
 |---|---|---|
 | 本地活树 · 技能 | git（无 tag），HEAD 见 `git -C ~/.agents/skills/design-mode log -1` | `~/.agents/skills/design-mode`（`~/.pi/agent/skills/design-mode` 是软链） |
 | 本地活树 · 扩展 | `manifest.json: extensionVersion` = **1.3.1**（`build-registry.mjs` 是唯一真源） | `~/.pi/agent/extensions/design-router` |
-| 仓库快照 | tag **`v1.3.1`**（远程 `main`） | `haohaiHuang/my-pi-skills`（PRIVATE） |
+| 仓库快照 | 无 tag（2026-12-03 从 my-pi-skills 拆出后重新起步） | `haohaiHuang/Design-mode`（PRIVATE） |
 | 上游参考 · hallmark | `1.1.0`，文件树指纹 `433efc61…`（非 git 仓） | 见 §一 |
 | 上游参考 · kill-ai-slop | 无上游副本，只有派生 `tools/lib/kill-slop.mjs` | 见 §二 |
 

@@ -99,6 +99,8 @@ Out of range throws — there is no "close enough" fallback. This exists because
 
 Then `/reload` in pi or restart. The skill body lands in `~/.agents/skills/design-mode`; `~/.pi/agent/skills/design-mode` is a symlink to it.
 
+**Upgrading**: this repo is the only source. After changes, run `./install-design-router.sh` from the repo root to sync into `~/.pi/agent/` and `~/.agents/skills/`. Do not edit `~/.agents/skills/design-mode` directly — it is a copy and the next install overwrites it.
+
 ## Layout
 
 ```
@@ -107,7 +109,7 @@ tools/                     the ten deterministic tools (lib/ holds the checker m
 extensions/design-router/  thin pi extension + checks/ (tests & fixtures) + scripts/ (render, evidence, registry build)
 agents/                    design-critic (independent review subagent)
 docs/                      ARCHIVE / HANDOFF / PLAN / SPEC / BACKLOG / CHANGELOG
-resources/                 design resource catalog
+resources/                 design resource catalog (runs from ~/resources/; see its README)
 ```
 
 ## Verify

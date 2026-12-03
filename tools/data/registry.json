@@ -1,5 +1,5 @@
 {
-  "generated": "f13a9972b332",
+  "generated": "ab5aaface5ca",
   "source": "skills/design-mode/references/registry.md",
   "resources": [
     {
@@ -916,7 +916,7 @@
       "level": "次",
       "scenarios": "网页 / 通用（细节级 craft，环节 2 转译；机器子集已由 design_audit 的 CS-* 检查覆盖）",
       "fallback": "→ 官网直读（静态文档） → 人工应用",
-      "source": "官网 `https://interfaces.dev/cheat-sheet`；机器子集（pi/DSH 同源）`https://github.com/haohaiHuang/my-pi-skills`（`tools/lib/cheat.mjs`）",
+      "source": "官网 `https://interfaces.dev/cheat-sheet`；机器子集（pi/DSH 同源）`https://github.com/haohaiHuang/Design-mode`（`tools/lib/cheat.mjs`）",
       "slug": "interfaces-cheat-sheet",
       "quality": "未评估"
     },
@@ -1213,7 +1213,7 @@
       "level": "次",
       "scenarios": "网页 / 通用（产出后校验；机器可判定子集已由 design_audit 合并执行，pi/DSH 同源）",
       "fallback": "→ 本地 `references/slop-test.md` 直读（基线见 MIRROR.md）",
-      "source": "上游 `https://github.com/nutlope/hallmark`；本地抄本 `references/slop-test.md`（见 MIRROR.md）；机器子集 `https://github.com/haohaiHuang/my-pi-skills`（`tools/lib/`）",
+      "source": "上游 `https://github.com/nutlope/hallmark`；本地抄本 `references/slop-test.md`（见 MIRROR.md）；机器子集 `https://github.com/haohaiHuang/Design-mode`（`tools/lib/`）",
       "slug": "hallmark-slop-test",
       "quality": "未评估"
     },
@@ -1224,7 +1224,7 @@
       "level": "次",
       "scenarios": "网页 / 通用（产出后校验；机器子集 KS-* 已并入反 slop 机器扫描——命中为 warn 级疑似，需人工 Triage；品牌/编辑语境可豁免）",
       "fallback": "→ 无（机器直接执行）→ 模型按环节 4 Triage 确认",
-      "source": "官网 `https://killaislop.com/`（含多语言 slop 图鉴）；仓库 `https://github.com/yetone/kill-ai-slop`（`skill/references/detection.md`，Apache-2.0）；机器子集 `https://github.com/haohaiHuang/my-pi-skills`（`tools/lib/kill-slop.mjs`，转译取舍见文件头注释）",
+      "source": "官网 `https://killaislop.com/`（含多语言 slop 图鉴）；仓库 `https://github.com/yetone/kill-ai-slop`（`skill/references/detection.md`，Apache-2.0）；机器子集 `https://github.com/haohaiHuang/Design-mode`（`tools/lib/kill-slop.mjs`，转译取舍见文件头注释）",
       "slug": "kill-ai-slop",
       "quality": "未评估"
     }
