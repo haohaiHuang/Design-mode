@@ -1,0 +1,81 @@
+/* design-assets · bucket: darktech · signature: 近黑底 · 三阶表面阶梯靠面色分层（1px 发丝描边，深度不靠阴影） · 单色薰衣草蓝只做焦点 · source: linear-dark, source-han */
+:root {
+  --bg: #0A0A0B;
+  --surface: #141414;
+  --surface-2: #1A1A1B;
+  --border: rgba(255, 255, 255, 0.12);
+
+  --fg: #EDEDEF;
+  --muted: #8A8A8E;
+  --accent: #5E6AD2;
+  --accent-fg: #FFFFFF;
+
+  --font-display: "Inter", "Source Han Sans SC", ui-sans-serif, sans-serif;
+  --font-body: "Inter", "Source Han Sans SC", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.4);
+
+  /* 留白档 M（中偏紧）：S=3.5rem/24px/76ch · M=4.5rem/46px/72ch · L=7rem/48px/68ch · XL=9rem/64px/60ch */
+  --section-gap: 4.5rem;
+  --page-gutter: 46px;
+  --page-max: 1200px;
+  --measure: 72ch;
+
+  /* 推导参数：字号/圆角/时长/曲线不手写值，由 tools/lib/value-domain.mjs 从这几项算出 */
+  --pick-ui-1: 13px;
+  --pick-ui-2: 14px;
+  --pick-ratio: 1.333;
+  --pick-radius-sm: 6px;
+  --pick-radius-md: 8px;
+  --pick-radius-lg: 12px;
+  --pick-dur-base: 200ms;
+}
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--step-3);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent-fg);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.ds-card {
+  padding: var(--space-6);
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.ds-field {
+  display: block;
+  width: 100%;
+  min-height: var(--space-6);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--step-2);
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}

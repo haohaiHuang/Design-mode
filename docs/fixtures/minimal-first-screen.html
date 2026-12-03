@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kite · 设计约束首屏</title>
+  <!--
+    G2 验收夹具：minimal 桶首屏。
+    取值来自 skills/design-mode/assets/tokens/minimal.css；
+    只声明本页实际消费的变量，避免 RND-3 把未使用定义报成 info 噪声。
+    这不是 registry 资源，也不参与 design-render 的 --selftest。
+  -->
+  <style>
+    :root {
+      --bg: #F8FAFD;
+      --surface: #F1F4F7;
+      --surface-2: #E8EBEF;
+      --border: #DEE2E7;
+
+      --fg: #192029;
+      --muted: #6D7279;
+      --accent: #006FE6;
+      --accent-fg: #FAFCFE;
+
+      --font-display: "Space Grotesk", "Source Han Sans SC", ui-sans-serif, sans-serif;
+      --font-body: "Inter", "Source Han Sans SC", ui-sans-serif, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      --step-1: 12px;
+      --step-2: 14px;
+      --step-3: 16px;
+      --step-4: 22px;
+      --step-5: 28px;
+      --step-6: 72px;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 40px;
+      --space-7: 64px;
+      --space-8: 104px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --shadow-2: none;
+
+      --dur-fast: 120ms;
+      --dur-base: 220ms;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+      --section-gap: 7rem;
+      --page-gutter: 48px;
+      --page-max: 1216px;
+      --measure: 68ch;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: var(--step-3);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      width: min(calc(100% - (2 * var(--page-gutter))), var(--page-max));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      padding-block: var(--space-5);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-family: var(--font-display);
+      font-size: var(--step-4);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+    }
+
+    .nav {
+      display: flex;
+      gap: var(--space-5);
+      margin-left: auto;
+      font-size: var(--step-2);
+      color: var(--muted);
+    }
+
+    .nav a {
+      text-decoration: none;
+      transition: color var(--dur-base) var(--ease-out);
+    }
+
+    .nav a:hover {
+      color: var(--fg);
+    }
+
+    .status {
+      margin-left: auto;
+      padding: var(--space-1) var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: var(--step-1);
+      white-space: nowrap;
+    }
+
+    .nav + .status {
+      margin-left: 0;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: var(--space-7);
+      align-items: center;
+      padding-block: var(--space-8) var(--section-gap);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: var(--step-1);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: var(--space-4) 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(var(--step-5), 5vw, var(--step-6));
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+    }
+
+    .lede {
+      max-width: var(--measure);
+      margin: var(--space-5) 0 0;
+      color: var(--muted);
+      font-size: var(--step-4);
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: var(--space-3) var(--space-5);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: var(--step-2);
+      font-weight: 600;
+      text-decoration: none;
+      transition:
+        background var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        transform var(--dur-fast) var(--ease-out);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn--primary {
+      color: var(--accent-fg);
+      background: var(--accent);
+    }
+
+    .btn--ghost {
+      color: var(--fg);
+      background: transparent;
+      border-color: var(--border);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin: var(--space-6) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .meta li {
+      padding: var(--space-1) var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: var(--step-1);
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: var(--space-6);
+      border: 1px solid var(--fg);
+      border-radius: var(--radius-sm);
+      background: var(--fg);
+      color: var(--bg);
+      box-shadow: var(--shadow-2);
+    }
+
+    .card__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card__label {
+      color: var(--border);
+      font-family: var(--font-mono);
+      font-size: var(--step-1);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+    }
+
+    .card pre {
+      margin: var(--space-5) 0 0;
+      font-family: var(--font-mono);
+      font-size: var(--step-2);
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .code-key {
+      color: var(--border);
+    }
+
+    .code-string {
+      color: var(--accent);
+    }
+
+    .code-comment {
+      color: var(--muted);
+    }
+
+    .card__foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border);
+      color: var(--border);
+      font-family: var(--font-mono);
+      font-size: var(--step-1);
+    }
+
+    .page-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-block: var(--space-5);
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: var(--step-1);
+    }
+
+    @media (max-width: 860px) {
+      .nav {
+        display: none;
+      }
+
+      .status {
+        margin-left: auto;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-6);
+        padding-block: var(--space-7);
+      }
+
+      h1 {
+        font-size: var(--step-5);
+      }
+
+      .lede {
+        font-size: var(--step-3);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page topbar">
+    <a class="brand" href="#" aria-label="Kite 首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      Kite
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#contract">契约</a>
+      <a href="#evidence">证据</a>
+      <a href="#workflow">流程</a>
+    </nav>
+    <span class="status">minimal · L 档</span>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="eyebrow">Design assets · 01</p>
+        <h1 id="hero-title">把设计约束<br>写进每一次产出。</h1>
+        <p class="lede">冷灰纸面、发丝线分界，亮底上的深 graphite 代码卡。没有装饰阴影，只有一条电光蓝负责信号。</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#contract">取用契约</a>
+          <a class="btn btn--ghost" href="#evidence">看渲染证据</a>
+        </div>
+        <ul class="meta" aria-label="契约特征">
+          <li>37 变量</li>
+          <li>3 组件</li>
+          <li>shadow-2: none</li>
+        </ul>
+      </div>
+
+      <aside class="card" id="contract" aria-label="minimal 契约摘要">
+        <div class="card__bar">
+          <span class="card__label">minimal.contract</span>
+          <span class="card__dot" aria-hidden="true"></span>
+        </div>
+        <pre><span class="code-comment">// 只声明本页消费的变量</span>
+<span class="code-key">surface</span>: <span class="code-string">"冷灰纸面"</span>
+<span class="code-key">accent</span>:  <span class="code-string">"电光蓝 ≤5%"</span>
+<span class="code-key">radius</span>:  <span class="code-string">"6px 技术圆角"</span>
+<span class="code-key">shadow</span>:  <span class="code-string">"none"</span></pre>
+        <div class="card__foot">
+          <span>source: minimal.css</span>
+          <span>tier: L</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="page page-foot">
+    <span>Kite · design references</span>
+    <span>G2 验收夹具 · 2026-11-05</span>
+  </footer>
+</body>
+</html>

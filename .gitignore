@@ -1,0 +1,12 @@
+# 平台副本 / 生成物
+node_modules/
+.DS_Store
+*.log
+
+# 本地证据与质量记录（不入库）
+design-evidence/
+design-router-quality.json
+design-router-gaps.json
+
+# 产物目录（designs/ 是使用时的输出，不属于本仓库）
+designs/

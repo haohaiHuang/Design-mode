@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RND-2 fixture · overflow-x:clip 掩盖溢出</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --fg: #161b22;
+    --muted: #5b6470;
+    --accent: #1f5ae0;
+    --line: #d8dee8;
+    --space-2: 16px;
+    --radius-md: 10px;
+    --font-body: "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+
+  * { box-sizing: border-box }
+
+  body {
+    margin: 0;
+    padding: var(--space-2);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+
+  /* 反例要抓的就是这一行：overflow-x:clip 让 1800px 的子元素在截图上"看着没事" */
+  .clip {
+    overflow-x: clip;
+    width: 340px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .wide {
+    width: 1800px;
+    height: 56px;
+    padding: 12px;
+    background: #eef2fb;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .btn {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .card {
+    width: 340px;
+    margin-top: var(--space-2);
+    padding: var(--space-2);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+</style>
+</head>
+<body>
+  <h1>overflow-x:clip 把溢出藏起来了</h1>
+  <div class="clip">
+    <div class="wide" id="wide">这一行宽 1800px：父级 overflow-x:clip 把它裁掉，截图里看不出问题，用户也滚不到。</div>
+  </div>
+  <p><a class="btn" href="#fix">看修法</a></p>
+  <div class="card">卡片：给 .wide 改成 max-width:100% 或让它换行，溢出就没了。</div>
+</body>
+</html>

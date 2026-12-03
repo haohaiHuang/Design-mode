@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- 越界样例（checks/value-check.test.mjs 断言用）：三类各留真越界，行号固定。
+     含 var() 间接越界（--dur-bad / --radius-bad）——证明 token 引用不会被静默放过。 -->
+<html><head><meta charset="utf-8"><style>
+:root {
+  --radius-md: 6px;
+  --step-bad: 13.7px;
+  --radius-bad: 5px;
+  --dur-base: 200ms;
+  --dur-bad: 250ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card {
+  font-size: 13.7px;
+  border-radius: 5px;
+  transition: box-shadow 400ms ease-in;
+}
+.note {
+  font-size: 1rem;
+}
+.tip {
+  transition: opacity 200ms;
+}
+.badge {
+  border-radius: var(--radius-bad);
+  transition: color var(--dur-bad) var(--ease-out);
+}
+.tag {
+  font-size: var(--step-bad);
+}
+</style></head><body><div class="card"><p class="note">x</p><p class="tip">y</p><span style="border-radius:3px">z</span></div></body></html>

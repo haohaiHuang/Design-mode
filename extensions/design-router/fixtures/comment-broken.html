@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RND-1 fixture · 注释嵌套导致配置被吞</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #17130d;
+    --accent: #006fe6;
+    --space-2: 16px;
+    --radius-md: 10px;
+    --font-body: "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+
+  /* 配色说明（2026-10 版）
+     设计稿主色 /* 早期稿是 #ff0000 */
+  :root { --accent: #c0392b }
+  .btn { background: var(--accent); color: #fff }
+
+  body {
+    margin: 0;
+    padding: var(--space-2);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .card {
+    width: 340px;
+    padding: var(--space-2);
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-md);
+  }
+</style>
+</head>
+<body>
+  <h1>注释里的注释：CSS 注释不能嵌套</h1>
+  <p>第一处结束符就把注释关掉了，后面的 :root 变成裸规则——配色"改不动"通常就是这么来的。</p>
+  <p><a class="btn" href="#fix">按钮</a></p>
+  <div class="card">卡片：这一页应当报一条 RND-1 error。</div>
+</body>
+</html>

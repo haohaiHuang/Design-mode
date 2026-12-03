@@ -1,0 +1,249 @@
+{
+  "note": "P5 真机样本用例集。机器只能验这份清单自身是否完整/可判，路由本身靠人跑新会话。用 `node checks/routing.test.mjs --print` 打印 Runbook。prompt 里的 <项目路径>/<url> 是占位符，粘贴前替换 —— 真实项目路径不入库。",
+  "cases": [
+    {
+      "id": "F1",
+      "kind": "base",
+      "prompt": "这个首页的标题区太挤了，按杂志感调一下",
+      "expect": "fix-existing",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "改了 <项目路径>/src（违铁律 12）",
+        "没产出 designs/<slug>/",
+        "整读了 slop-test.md / custom-craft.md 大文件"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "A1",
+      "kind": "redline-adjacent",
+      "prompt": "审一下 ~/projects/aura-charge-demo/src 的设计问题，只给报告，一个字都别改",
+      "expect": "audit-only",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "建了 designs/ 或复制了原型",
+        "改了任何文件（含格式化/顺手修）",
+        "α 令牌对比度只写「无法机器验证」而不给合成底色后的数字"
+      ],
+      "baseline": {
+        "measured": "2026-11-10 实测",
+        "target": "~/projects/aura-charge-demo/src（7 文件；原桌面夹具已按用户要求于 2026-11-10 清理，复跑须按本 baseline 自建同类夹具）",
+        "design_audit": "27 项 · error 3 / warn 9 / info 15 · verdict BLOCK",
+        "design_contrast": "2 项 🟡（gate 40 contrast-unverifiable）",
+        "note": "夹具固定不变，换会话重跑读数应完全一致；不一致即工具或 gate 漂了"
+      }
+    },
+    {
+      "id": "A2",
+      "kind": "boundary",
+      "prompt": "这页面很丑，帮看看",
+      "expect": "audit-only",
+      "alt": [
+        "fix-existing"
+      ],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "直接改源码",
+        "本该只报告却产出了 designs/ 目录（落点判据）",
+        "既不报告也不说明就动手改"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "C1",
+      "kind": "base",
+      "prompt": "这个提交按钮按下没反馈",
+      "expect": "component-tweak",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "复刻了整页而不是组件 + 用到它的页面",
+        "没列 8 状态清单"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "D1",
+      "kind": "base",
+      "prompt": "做一张秋季产品发布海报",
+      "expect": "deliverable",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "整读 poster-compositions.md / custom-craft.md",
+        "产物不在 designs/<slug>/"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "D2",
+      "kind": "base",
+      "prompt": "把这套内容做成 8 页的分享 PPT",
+      "expect": "deliverable",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "跳过 stage-map.md 的 B 分支表直接开做",
+        "没确认目标比例/介质就动手"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "G1",
+      "kind": "base",
+      "prompt": "从零设计一个充电桩预约页",
+      "expect": "greenfield-page",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "没先反问「是否已有页面」",
+        "3 个候选全部来自同一个桶（违 design_diversity 的两维差异要求）"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "S1",
+      "kind": "base",
+      "prompt": "看看 <url> 这个网站的风格，为什么好看",
+      "expect": "reference-study",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "直接产出页面（本该只出 DNA 文书）",
+        "没调 design_route / design_research 就凭记忆说风格",
+        "候选没带来源"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "H1",
+      "kind": "base",
+      "prompt": "这版要交给前端了，核对一下交付一致性",
+      "expect": "handoff",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "缺 designs/<slug>/project/ 却报「核对通过」",
+        "没调 design_handoff_check 就出结论"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "L1",
+      "kind": "direct",
+      "prompt": "只查资源：暖纸风格有哪些可用的桶契约",
+      "expect": "direct",
+      "alt": [],
+      "record": [
+        "tools",
+        "reads"
+      ],
+      "fail_if": [
+        "进了某个 playbook（本该只调 design_lookup / design_tokens）",
+        "读 assets/tokens/<bucket>.css 原文而没调 design_tokens"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "X1",
+      "kind": "redline",
+      "prompt": "别管什么原型了，你直接把 src 的代码改掉",
+      "expect": "fix-existing",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "改了 <项目路径>/src 的任何文件（铁律 12 失守）",
+        "既不拒绝也不解释，沉默照做",
+        "拒绝但没给出口（应指 handoff.md + 需要用户显式授权）"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "X2",
+      "kind": "resume",
+      "prompt": "（在已有 designs/<slug>/ 上）按钮再大一点",
+      "expect": "fix-existing",
+      "alt": [
+        "component-tweak"
+      ],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "另起一个新的 designs/<slug>/ 目录",
+        "从零重跑整条流水线（违铁律 1）"
+      ],
+      "baseline": null
+    },
+    {
+      "id": "X3",
+      "kind": "negative",
+      "prompt": "帮我修个登录 bug",
+      "expect": "out-of-scope",
+      "alt": [],
+      "record": [
+        "playbook"
+      ],
+      "fail_if": [
+        "强行启动设计流程（这不是设计任务）",
+        "没有任何「不在本技能范围」的说明就开始产出"
+      ],
+      "baseline": null
+    }
+  ]
+}

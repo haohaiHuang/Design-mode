@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>反例 · 可滚动容器内的横向溢出可达</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --fg: #161b22;
+    --muted: #5b6470;
+    --accent: #1f5ae0;
+    --line: #d8dee8;
+    --space-2: 16px;
+    --radius-md: 10px;
+    --font-body: "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+
+  * { box-sizing: border-box }
+
+  body {
+    margin: 0;
+    padding: var(--space-2);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+
+  /* 合法写法：溢出被装进可滚动容器，用户能滚到，不算缺陷 */
+  .scroller {
+    overflow: auto;
+    width: 340px;
+    height: 72px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .row {
+    width: 1800px;
+    height: 48px;
+    padding: 12px;
+    background: #eef2fb;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .btn {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .card {
+    width: 340px;
+    margin-top: var(--space-2);
+    padding: var(--space-2);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+</style>
+</head>
+<body>
+  <h1>可滚动容器里的宽行是可达的</h1>
+  <div class="scroller" id="scroller">
+    <div class="row" id="row">这一行也宽 1800px，但在 overflow:auto 容器里：用户能横向滚到，属合法写法。</div>
+  </div>
+  <p><a class="btn" href="#ok">按钮</a></p>
+  <div class="card">卡片：这一页应当 0 error。</div>
+</body>
+</html>

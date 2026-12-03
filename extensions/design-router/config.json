@@ -1,0 +1,3 @@
+{
+  "_comment": "规则不再注入会话；入口是 /skill:design-mode。本文件只留可调开关。"
+}

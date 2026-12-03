@@ -1,0 +1,1590 @@
+{
+  "generated": "f13a9972b332",
+  "source": "skills/design-mode/references/registry.md",
+  "resources": [
+    {
+      "name": "refero Styles 网站（真实产品设计系统，150K+ 屏幕，网页浏览）",
+      "role": "R",
+      "form": "转译",
+      "level": "主",
+      "scenarios": "APP / 网页 / Mac",
+      "fallback": "→ 用户参考库候选池（台账+registry）→ web_search",
+      "source": "网站 `https://styles.refero.design/`（SPA，需真浏览器；无浏览器能力则用搜索探测 + 精确提取工具验证升级，或人工）",
+      "slug": "refero-design",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "Zine 风格库（52 个 AI 海报技能风格配方）",
+      "role": "R",
+      "form": "转译",
+      "level": "主",
+      "scenarios": "海报 / 杂志",
+      "fallback": "→ 本地文件直读（无退化）",
+      "source": "本地目录 `~/Desktop/Design/zine-style-references/`（上游合集 README + 样图）；上游合集 `https://github.com/tluy/skill-zine-summary`",
+      "slug": "zine-style-library",
+      "quality": "未评估"
+    },
+    {
+      "name": "海报构图词典（32 种构图：焦点/平衡/几何骨架/动势/分割/网格/图文关系/破格节奏；每条含视线路径/适合/避坑/提示词标签/双渲染；+ 11 项验收清单）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "海报（构图候选池：按内容量×情绪选主构图）",
+      "fallback": "→ 本地文件直读（无退化）",
+      "source": "本地 `references/poster-compositions.md`（本 skill 参考文件）；提炼自 Adrian Punk《AI 做海报、HTML 构图手册》上/下册：`https://x.com/i/article/2092171190270087168` / `https://x.com/i/article/2092639663274233856`；上游源自 Müller-Brockmann《Grid Systems》、格式塔理论、Lupton/Samara——二手合成源，精确引用回查原书",
+      "slug": "poster-compositions",
+      "quality": "未评估"
+    },
+    {
+      "name": "Poster House（纽约海报博物馆：展陈海报与馆藏印刷品；Tiempos 衬线 + Futura 展示字，海报即历史的策展视角）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "海报 / 杂志 / 印刷品（印刷网格与策展版式）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "官网 `https://posterhouse.org/`",
+      "slug": "poster-house",
+      "bucket": "editorial",
+      "quality": "未评估"
+    },
+    {
+      "name": "Flashbak（复古文化档案站：老广告/老照片/旧物剪报，\"Everything Old Is New Again\"；PT Sans 黑白底 + 青绿点睛）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "海报 / 杂志（复古档案、拼贴、旧印刷质感）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "官网 `https://flashbak.com/`",
+      "slug": "flashbak",
+      "quality": "未评估"
+    },
+    {
+      "name": "Studio Dumbar（荷兰品牌工作室：实验性字体排印与高饱和配色，DEPT 旗下）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "海报 / 品牌图形 / 网页（撞色大胆、实验排印）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "官网 `https://www.studiodumbar.com/`",
+      "slug": "studio-dumbar",
+      "bucket": "editorial",
+      "quality": "未评估"
+    },
+    {
+      "name": "VoltAgent awesome-claude-design（68 个真实产品 DESIGN.md 合集）",
+      "role": "R",
+      "form": "直引",
+      "level": "次",
+      "scenarios": "网页 / Mac",
+      "fallback": "→ 仓库直读",
+      "source": "`https://github.com/VoltAgent/awesome-claude-design`",
+      "slug": "voltagent",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "dembrandt（URL→设计 token 提取 CLI：真浏览器渲染读 computed styles，产颜色/字体/间距/圆角/阴影/动效/组件 + DESIGN.md/DTCG/Tailwind/WCAG 多格式）",
+      "role": "R",
+      "form": "工具",
+      "level": "主",
+      "scenarios": "APP / 网页 / Mac（环节 1 候选验证升级路径：需精确 token 直引 / JS 重站点 / hallmark_study_fetch 或 defuddle 不足时）",
+      "fallback": "→ 快验（零依赖）→ 文本抽取 → web 搜索 / 人工核对",
+      "source": "npm 全局 `dembrandt`（MIT；已装，版本自检 `dembrandt --version`、用法自检 `dembrandt --help`；如不在 PATH，按其全局 bin 目录调用）；仓库 `https://github.com/dembrandt/dembrandt`；官网 `https://dembrandt.com/`",
+      "slug": "dembrandt",
+      "quality": "未评估"
+    },
+    {
+      "name": "Beautiful UI（AI-native 界面范式）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "APP",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://beautifului.dev/`（原 `.ai` 域名已失效）",
+      "slug": "beautiful-ui",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "Aceternity UI（落地页组件/区块范式）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://ui.aceternity.com/`",
+      "slug": "aceternity",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "21st.dev（shadcn/ui 组件市场）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页",
+      "fallback": "→ 官网浏览",
+      "source": "`https://21st.dev/`",
+      "slug": "21st-dev",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "The Component Gallery（**60 组件 × 95 设计系统 × 2,671 例**的横向对照库）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "通用（组件级任务：先看「同一个组件各家怎么做」再定约束）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "官网 `https://component.gallery/`",
+      "slug": "component-gallery",
+      "quality": "未评估"
+    },
+    {
+      "name": "minimal.gallery（极简网页灵感）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "网页",
+      "fallback": "→ web_search",
+      "source": "`https://minimal.gallery/`",
+      "slug": "minimal-gallery",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "Uiverse Galaxy（组件/按钮素材）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "网页",
+      "fallback": "→ 本地克隆 grep",
+      "source": "`https://uiverse.io/`",
+      "slug": "uiverse",
+      "quality": "未评估"
+    },
+    {
+      "name": "orange-line-illustration（纽约客风编辑插画风格）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "海报 / 杂志",
+      "fallback": "→ 技能本地文件",
+      "source": "skill 仓库 `https://github.com/orange2ai/orange-line-illustration.git`",
+      "slug": "orange-line-illustration",
+      "bucket": "editorial",
+      "quality": "未评估"
+    },
+    {
+      "name": "unDraw（开源插画库：可改主色的 SVG；**免费商用且无需署名**）",
+      "role": "R",
+      "form": "直引",
+      "level": "次",
+      "scenarios": "网页 / 杂志插图（落地页特性图、空状态图）",
+      "fallback": "→ Storyset（免费用**须署名**）→ 人工绘制 / 诚实占位",
+      "source": "官网 `https://undraw.co/`；授权 `https://undraw.co/license`（**禁** ML 训练 / 整包再分发 / 做同类集成）",
+      "slug": "undraw",
+      "quality": "未评估"
+    },
+    {
+      "name": "Unsplash（免费照片库：**可商用、无需署名**）",
+      "role": "R",
+      "form": "直引",
+      "level": "次",
+      "scenarios": "网页 / 海报 / 杂志（实景照片）",
+      "fallback": "→ Pexels → 诚实占位（灰块 + 说明）",
+      "source": "官网 `https://unsplash.com/`；授权 `https://unsplash.com/license`（已核实：免费商用、无需署名；**禁**未做显著修改即转售、禁用它拼同类/竞争服务）",
+      "slug": "unsplash",
+      "quality": "未评估"
+    },
+    {
+      "name": "Pexels（免费照片/视频库：中文界面，**可商用、无需署名**）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "网页 / 海报 / 杂志",
+      "fallback": "→ 诚实占位",
+      "source": "官网 `https://www.pexels.com/`；授权 `https://www.pexels.com/license/`（已核实：可免费用与修改；**禁**让可识别人物出现在负面/冒犯语境、禁转售未修改副本、禁暗示代言、禁在同类素材平台再分发、禁作商标/商号）",
+      "slug": "pexels",
+      "quality": "未评估"
+    },
+    {
+      "name": "Lucide（图标库·首选）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ CDN 直引（无退化）",
+      "source": "`https://lucide.dev/`；CDN `https://unpkg.com/lucide-static@latest/icons/<name>.svg`",
+      "slug": "lucide",
+      "quality": "未评估"
+    },
+    {
+      "name": "Heroicons（图标库·补充）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ CDN 直引",
+      "source": "`https://heroicons.com/`；`https://cdn.jsdelivr.net/npm/heroicons@latest/24/outline/<name>.svg`",
+      "slug": "heroicons",
+      "quality": "未评估"
+    },
+    {
+      "name": "Reicon（图标库·补充·多框架/双字重/MCP）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ CDN 直引（无退化）→ MCP 搜索",
+      "source": "`https://reicon.dev/`；CDN `https://unpkg.com/reicon/cdn/reicon.js`；npm `reicon-react`/`reicon-mcp`（MCP 搜索）",
+      "slug": "reicon",
+      "quality": "未评估"
+    },
+    {
+      "name": "Iconify（图标聚合层：一套语法 + 一个 API 覆盖主流开源图标集，**30 万+ 图标**；框架 MIT）",
+      "role": "R",
+      "form": "直引",
+      "level": "次",
+      "scenarios": "通用（需要「任意图标集统一调用」时；比逐库引入省事）",
+      "fallback": "→ 单库直引（Lucide / Heroicons / Reicon）",
+      "source": "官网 `https://iconify.design/`；API `https://api.iconify.design/`；框架仓库 `https://github.com/iconify/iconify`（MIT）",
+      "slug": "iconify",
+      "quality": "未评估"
+    },
+    {
+      "name": "IconPark（字节跳动图标库：**Apache-2.0**，可调粗细/风格，国内可用）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用（国内项目 / 需要统一线宽时）",
+      "fallback": "→ 官网复制 → Iconify（兜底）",
+      "source": "官网 `https://iconpark.oceanengine.com/`；仓库 `https://github.com/bytedance/IconPark`（Apache-2.0）",
+      "slug": "iconpark",
+      "quality": "未评估"
+    },
+    {
+      "name": "SVG Repo（**50 万+** 开源 SVG 图标/矢量搜索）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用（要搜\"某个具体图形\"时）",
+      "fallback": "→ Iconify（成套图标）→ Lucide",
+      "source": "官网 `https://www.svgrepo.com/`；授权 `https://www.svgrepo.com/page/licensing/`（已核实：默认 \"SVG Repo License\" 免署名可 remix，**禁**以类似本站的方式再分发/转售；**站内条目逐条授权不同，用时按图标页标注核对**）",
+      "slug": "svgrepo",
+      "quality": "未评估"
+    },
+    {
+      "name": "Google Fonts（字体源）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ CDN 直引",
+      "source": "`https://fonts.google.com/`",
+      "slug": "google-fonts",
+      "quality": "未评估"
+    },
+    {
+      "name": "思源黑体 / 思源宋体（Adobe Source Han：**SIL OFL 1.1**，中文正文/标题最稳的开源字族）",
+      "role": "R",
+      "form": "直引",
+      "level": "次",
+      "scenarios": "通用（**中文字族必须显式引入**时首选 —— 见 workflow.md 环节 3 的 CJK 实测规矩）",
+      "fallback": "→ 霞鹜文楷（人文向）→ 系统字体栈（气质不可控）",
+      "source": "仓库 `https://github.com/adobe-fonts/source-han-sans`（LICENSE.txt = SIL OFL 1.1）；宋体 `https://github.com/adobe-fonts/source-han-serif`",
+      "slug": "source-han",
+      "quality": "未评估"
+    },
+    {
+      "name": "霞鹜文楷 LXGW WenKai（**OFL-1.1**，基于 FONTWORKS Klee One 衍生：楷体、人文向）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用 / 海报 / 杂志（楷体标题、书卷气）",
+      "fallback": "→ 思源宋体 → 系统楷体（气质不可控）",
+      "source": "仓库 `https://github.com/lxgw/LxgwWenKai`（OFL-1.1）",
+      "slug": "lxgw-wenkai",
+      "quality": "未评估"
+    },
+    {
+      "name": "Hero Patterns（SVG 背景纹理）",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ 官网复制",
+      "source": "`https://heropatterns.com/`",
+      "slug": "hero-patterns",
+      "quality": "未评估"
+    },
+    {
+      "name": "CSS 渐变工具",
+      "role": "R",
+      "form": "直引",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ 官网",
+      "source": "`https://cssgradient.io/`（或同类）",
+      "slug": "css-gradient-tools",
+      "quality": "未评估"
+    },
+    {
+      "name": "Coolors（调色板生成器：**免费档可用**，含配色方案库与对比度检查；Pro 付费）",
+      "role": "R",
+      "form": "工具",
+      "level": "兜底",
+      "scenarios": "通用（环节 2 定色板时的探索工具）",
+      "fallback": "→ 官网直接用 → 手写 `oklch()`/`hsl()` 令牌",
+      "source": "官网 `https://coolors.co/`（已核实免费档功能：生成 5 色板 / 1 万+ 现成配色 / 存 10 个色板；Pro 解锁 AI 与无限存档）",
+      "slug": "coolors",
+      "quality": "未评估"
+    },
+    {
+      "name": "DESIGN.md 格式规范（Google spec）",
+      "role": "R",
+      "form": "直引",
+      "level": "次",
+      "scenarios": "通用",
+      "fallback": "→ 仓库直读",
+      "source": "参考实现 `https://github.com/google-labs-code/design.md`（原聚合站 `getdesign.md` 域名已失效：HTTPS 不可用、HTTP 302 到裸 IP，勿再引用）",
+      "slug": "design-md-spec",
+      "quality": "未评估"
+    },
+    {
+      "name": "Liquid Gooey（React 液态 UI 效果库：Morph 粘性融合/果冻形变/接触溶解 + Move 液态拖尾）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页动效（液态/粘性/果冻效果）",
+      "fallback": "→ 官网 demo 浏览 → web_search",
+      "source": "官网 `https://gooey.jakubantalik.com/`；npm `liquid-gooey`；仓库 `https://github.com/Jakubantalik/Libraries`",
+      "slug": "liquid-gooey",
+      "quality": "未评估"
+    },
+    {
+      "name": "transitions.dev（30+ UI 过渡动画范式库：卡片缩放/数字弹跳/菜单折叠/3D 倾斜/Toast…）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页动效（UI 过渡/微交互）",
+      "fallback": "→ 官网复制 → web_search",
+      "source": "`https://transitions.dev/`（含 agent skill 集成）",
+      "slug": "transitions-dev",
+      "quality": "未评估"
+    },
+    {
+      "name": "Codrops（前端创意出版物：教程 + 可跑 demo，偏动效/交互/WebGL）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "网页动效 / 通用（找\"这个效果怎么做\"的思路与实现）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "官网 `https://tympanus.net/codrops/`（2009 年至今；已核实为教程+demo 出版物）",
+      "slug": "codrops",
+      "quality": "未评估"
+    },
+    {
+      "name": "vibeprompts.dev（Tailwind 营销区块库：Auth/Pricing/Features-Bento/Hero/CTA/Stats/Nav）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "网页（Tailwind 区块，与 Aceternity/21st.dev 同型）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://vibeprompts.dev/`",
+      "slug": "vibeprompts",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "Recent Design（近期网页设计灵感）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ web_search",
+      "source": "`https://recent.design/`",
+      "slug": "recent-design",
+      "quality": "未评估"
+    },
+    {
+      "name": "Awwwards（获奖网站评选，含 /websites 子页）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ web_search",
+      "source": "`https://www.awwwards.com/`",
+      "slug": "awwwards",
+      "quality": "未评估"
+    },
+    {
+      "name": "SiteInspire（精选网页设计）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ web_search",
+      "source": "`https://www.siteinspire.com/`",
+      "slug": "siteinspire",
+      "quality": "未评估"
+    },
+    {
+      "name": "Landbook（落地页灵感画廊）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 落地页",
+      "fallback": "→ web_search",
+      "source": "`https://land-book.com/`",
+      "slug": "landbook",
+      "quality": "未评估"
+    },
+    {
+      "name": "One Page Love（单页网站灵感）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 单页",
+      "fallback": "→ web_search",
+      "source": "`https://onepagelove.com/inspiration`",
+      "slug": "one-page-love",
+      "quality": "未评估"
+    },
+    {
+      "name": "Lapa Ninja（7300+ 落地页案例）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 落地页",
+      "fallback": "→ web_search",
+      "source": "`https://www.lapa.ninja/`",
+      "slug": "lapa-ninja",
+      "quality": "未评估"
+    },
+    {
+      "name": "Muzli（设计灵感聚合 hub）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ web_search",
+      "source": "`https://muz.li/`",
+      "slug": "muzli",
+      "quality": "未评估"
+    },
+    {
+      "name": "Inspora（设计灵感）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ web_search",
+      "source": "`https://www.inspora.design/`",
+      "slug": "inspora",
+      "quality": "未评估"
+    },
+    {
+      "name": "Logggos（Logo 灵感）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "logo / App Icon / 品牌图形",
+      "fallback": "→ logo-design-patterns → 上游仓库",
+      "source": "`https://www.logggos.club/`",
+      "slug": "logggos",
+      "quality": "未评估"
+    },
+    {
+      "name": "LogoArchive（历史 Logo 档案）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "logo / 品牌图形",
+      "fallback": "→ logoinspo → logo-design-patterns",
+      "source": "`https://www.logo-archive.org/`",
+      "slug": "logo-archive",
+      "quality": "未评估"
+    },
+    {
+      "name": "Logoinspo（1200+ Logo 灵感）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "logo / App Icon",
+      "fallback": "→ logo-design-patterns",
+      "source": "`https://www.logoinspo.com/`",
+      "slug": "logoinspo",
+      "quality": "未评估"
+    },
+    {
+      "name": "Logosystem（1300+ Logo 含动效）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "logo / 动效 logo",
+      "fallback": "→ logoinspo → logo-design-patterns",
+      "source": "`https://logosystem.co/`",
+      "slug": "logosystem",
+      "quality": "未评估"
+    },
+    {
+      "name": "Logobook（世界顶级 Logo 符号集）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "logo / 品牌图形",
+      "fallback": "→ logo-archive → logo-design-patterns",
+      "source": "`https://logobook.com/`",
+      "slug": "logobook",
+      "quality": "未评估"
+    },
+    {
+      "name": "Footer（页脚设计画廊）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 页脚组件",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://www.footer.design/`",
+      "slug": "footer-gallery",
+      "quality": "未评估"
+    },
+    {
+      "name": "CTA.gallery（Call-to-Action 灵感）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / CTA 组件",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://www.cta.gallery/`",
+      "slug": "cta-gallery",
+      "quality": "未评估"
+    },
+    {
+      "name": "Navbar Gallery（导航栏设计）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 导航组件",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://www.navbar.gallery/`",
+      "slug": "navbar-gallery",
+      "quality": "未评估"
+    },
+    {
+      "name": "Supahero（Hero 区块库）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / Hero 组件",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://supahero.io/`",
+      "slug": "supahero",
+      "quality": "未评估"
+    },
+    {
+      "name": "ThreeUI（Three.js 3D 组件/着色器）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 3D 组件 / C2 动效",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://threeui.com/browse`",
+      "slug": "threeui",
+      "quality": "未评估"
+    },
+    {
+      "name": "Design Spells（设计细节/微交互）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 微交互细节",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://designspells.com/`",
+      "slug": "design-spells",
+      "quality": "未评估"
+    },
+    {
+      "name": "Mobbin（真实 APP 截图库，iOS/Android）",
+      "role": "R",
+      "form": "转译",
+      "level": "主",
+      "scenarios": "APP / 移动端（A1 重点）",
+      "fallback": "→ refero → web_search",
+      "source": "`https://mobbin.com/discover/apps/ios/latest`",
+      "slug": "mobbin",
+      "quality": "未评估"
+    },
+    {
+      "name": "loadmo.re（移动端网页设计归档）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "移动端网页",
+      "fallback": "→ web_search",
+      "source": "`https://loadmo.re/`",
+      "slug": "loadmore",
+      "quality": "未评估"
+    },
+    {
+      "name": "UiPedia（设计资源/工具导航）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "通用（找设计工具/资源时）",
+      "fallback": "→ web_search",
+      "source": "`https://www.uipedia.design/`",
+      "slug": "uipedia",
+      "quality": "未评估"
+    },
+    {
+      "name": "Dribbble 案例（单页链接，具体设计稿）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "网页（单案例参考）",
+      "fallback": "→ 灵感库聚合",
+      "source": "`https://dribbble.com/`",
+      "slug": "dribbble",
+      "quality": "未评估"
+    },
+    {
+      "name": "Watermelon UI（开源 React UI 平台：动效组件/区块/Showcases/模板；含 llms.txt/sitemap/OpenAPI/MCP 机器可读入口）",
+      "role": "R",
+      "form": "转译",
+      "level": "兜底",
+      "scenarios": "网页（React 组件/区块库；agent 友好机器接口）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://ui.watermelon.sh/`；MCP `https://mcp.watermelon.sh/`；仓库 `https://github.com/WatermelonCorp/watermelon-platform`",
+      "slug": "watermelon-ui",
+      "bucket": "minimal",
+      "quality": "未评估"
+    },
+    {
+      "name": "beUI（React/Next 动效组件库：Framer Motion + shadcn 分发，spring 动效组件/动态岛/磁吸按钮/morphing 弹窗/弹幕 Tab 等）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页动效（spring 动效组件；可用 `shadcn add @beui/*` 直接装）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://beui.dev/`",
+      "slug": "beui",
+      "quality": "未评估"
+    },
+    {
+      "name": "BoardUI（React 仪表盘设计系统：72 组件/17 数据图表/8 模板/400+ token；专攻 agentic interface + TanStack Table + React Aria）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页（dashboard/数据密集/agentic 界面）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://www.boardui.com/`（商业项目，含 BoardUI Pro 付费档）",
+      "slug": "boardui",
+      "quality": "未评估"
+    },
+    {
+      "name": "Linear（高端极简暗色设计系统：近黑 #010102 + 表面阶梯 #0f1011→#191a1b + hairline，单色薰衣草蓝 #5e6ad2，专有 Linear Display/Mono 负字距；Google DESIGN.md spec）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / APP（暗色高端 SaaS/软件工具；darktech 桶高端极简标杆）",
+      "fallback": "→ shadcn DESIGN.md 直读 → web_search",
+      "source": "`https://www.shadcn.io/design/linear`（来源 linear.app）",
+      "slug": "linear-dark",
+      "bucket": "darktech",
+      "quality": "未评估"
+    },
+    {
+      "name": "Ghostty（终端暗色：真实开发者终端，GPU 渲染，monospace；Warp 同型）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 桌面（终端/开发者工具暗色；darktech 桶终端气质）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://ghostty.org/`（⚠️ SPA 抓取失败，属性级借用，未验证）",
+      "slug": "ghostty",
+      "bucket": "darktech",
+      "quality": "未评估"
+    },
+    {
+      "name": "SaasUI Dashboard 模式库（131 个真实 SaaS 产品 dashboard 截图 / 74 家：Linear/Mixpanel/PostHog/Sentry/HubSpot/Amplitude 等；dataviz 真实产品视觉候选）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页（dashboard/数据密集/真实产品参考）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "`https://www.saasui.design/pattern/dashboard`",
+      "slug": "saasui-dashboard",
+      "quality": "未评估"
+    },
+    {
+      "name": "Dash UI（多框架 dashboard 设计系统：React/Svelte/Web Components，dark-first 蓝 accent 高数据密度，含 tokens/AGENTS.md/visual-regression 测试；破 React 单一绑定）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页（dashboard 设计系统；dataviz 范式+约束两用）",
+      "fallback": "→ GitHub 直读 → 官网浏览",
+      "source": "`https://github.com/webbertakken/dash-ui`",
+      "slug": "dash-ui",
+      "quality": "未评估"
+    },
+    {
+      "name": "Tw93 博客（个人技术随笔站：暖纸底 + 宋楷混排 + 克制的卡片列表；Kami/妙言作者的个人站点）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "文档 / 博客 / 阅读（暖纸人文、书卷气、克制排版）",
+      "fallback": "→ 官网浏览 → web_search",
+      "source": "官网 `https://tw93.fun/`",
+      "slug": "tw93-blog",
+      "bucket": "warmpaper",
+      "quality": "未评估"
+    },
+    {
+      "name": "Blobmaker（有机 blob 形状生成器：拖滑杆实时形变粘性形状，全圆角胶囊控件；现属 Haikei.app）",
+      "role": "R",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页动效 / 通用（液态/粘性形状、有机 blob 参考）",
+      "fallback": "→ 官网浏览 → Haikei 同族生成器",
+      "source": "官网 `https://www.blobmaker.app/`（z creative labs 出品）",
+      "slug": "blobmaker",
+      "quality": "未评估"
+    },
+    {
+      "name": "Kami 约束骨架（十条不变量 + 设计令牌）",
+      "role": "C",
+      "form": "规则",
+      "level": "主",
+      "scenarios": "通用排版（warmpaper 与文档排版桶优先；环节 2 改由桶契约落约束，不再全场景常驻）",
+      "fallback": "→ Kami 轻量版 README → 十条不变量心法手动应用",
+      "source": "本地目录 `~/Desktop/Design/kami-design-principles/`（README.md + design-tokens.css，自 kami 技能 references/design.md 提取）",
+      "slug": "kami-skeleton",
+      "bucket": "warmpaper",
+      "quality": "未评估"
+    },
+    {
+      "name": "Kami 完整设计规范",
+      "role": "C",
+      "form": "规则",
+      "level": "主",
+      "scenarios": "文档 / 网页",
+      "fallback": "→ 本地文件直读（无退化）",
+      "source": "skill 仓库 `https://github.com/tw93/Kami`（规范在 `references/design.md`）",
+      "slug": "kami-spec",
+      "bucket": "warmpaper",
+      "quality": "未评估"
+    },
+    {
+      "name": "Zine 风格族配方（从风格库提炼的色板/质感/排版规律）",
+      "role": "C",
+      "form": "转译",
+      "level": "主",
+      "scenarios": "海报 / 杂志",
+      "fallback": "→ style-families.md 直读",
+      "source": "本地 `~/Desktop/Design/zine-style-references/style-families.md`（⚠️ 该文件是提炼资产，可能未生成——需要时从上游 52 skill README 提炼）",
+      "slug": "zine-family-recipes",
+      "quality": "未评估"
+    },
+    {
+      "name": "海报构图词典 · 落地页子集（单屏构图约束：03 三分法 / 05 大留白单点 / 13 Z 型 / 16 左右分屏 / 17 上下分屏 / 25 满版主视觉 / 26 大字主导 / 27 图上叠字 / 02 非对称平衡；页面级结构仍用 Hallmark 宏结构，两层正交：宏结构管页面区块节奏，词典管单屏画面组织）",
+      "role": "C",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页 / 落地页（hero 与首屏的单屏构图；环节 2 约束转译 + 环节 4 视觉自查）。**A3 Mac 桌面应用有意不挂**——构图词典面向\"单屏画面组织\"（海报/网页首屏），Mac 应用是窗口内多面板布局，属 Hallmark 宏结构管辖，两者不重合",
+      "fallback": "→ 本地文件直读（无退化）",
+      "source": "本地 `references/poster-compositions.md`（本 skill 参考文件）；提炼自 Adrian Punk《AI 做海报、HTML 构图手册》上/下册：`https://x.com/i/article/2092171190270087168` / `https://x.com/i/article/2092639663274233856`；上游源自 Müller-Brockmann《Grid Systems》、格式塔理论、Lupton/Samara——二手合成源，精确引用回查原书",
+      "slug": "poster-compositions-landing",
+      "quality": "未评估"
+    },
+    {
+      "name": "DESIGN.md（选定参考的设计系统文件）",
+      "role": "C",
+      "form": "直引",
+      "level": "主",
+      "scenarios": "APP / 网页 / Mac",
+      "fallback": "→ refero 网站网页浏览拿 → 仓库直读（VoltAgent 合集）",
+      "source": "refero 网站（见上）；`https://github.com/VoltAgent/awesome-claude-design`",
+      "slug": "design-md",
+      "quality": "未评估"
+    },
+    {
+      "name": "dembrandt 萃取产物（`--design-md` → google-labs 规范 DESIGN.md；`--dtcg` → W3C DTCG tokens）",
+      "role": "C",
+      "form": "直引",
+      "level": "次",
+      "scenarios": "APP / 网页 / Mac（选定候选验证后的约束素材，等同 refero 网站 DESIGN.md，可回填参考台账）",
+      "fallback": "→ refero 网站网页浏览拿 DESIGN.md → 仓库直读（VoltAgent 合集）",
+      "source": "本地运行 `dembrandt <url> --design-md --save-output` 落盘 `output/<domain>/`；仓库 `https://github.com/dembrandt/dembrandt`",
+      "slug": "dembrandt-extract",
+      "quality": "未评估"
+    },
+    {
+      "name": "design-md-skill（Google spec 生成器）",
+      "role": "C",
+      "form": "工具",
+      "level": "主",
+      "scenarios": "APP / 网页 / Mac（约束生成）",
+      "fallback": "→ 手动写约束集（遵循 workflow.md 格式）",
+      "source": "skill 仓库 `https://github.com/s-a-s-k-i-a/design-md-skill`；CLI `@google/design.md`（npm）",
+      "slug": "design-md-skill",
+      "quality": "未评估"
+    },
+    {
+      "name": "huashu-design 设计哲学（20 条，含反 AI slop）",
+      "role": "C",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ 技能本地文件",
+      "source": "skill 仓库 `https://github.com/alchaincyf/huashu-design`",
+      "slug": "huashu-philosophy",
+      "quality": "未评估"
+    },
+    {
+      "name": "brand-guidelines / theme-factory（anthropics）",
+      "role": "C",
+      "form": "规则",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ 手动应用品牌准则",
+      "source": "`https://github.com/anthropics/skills`",
+      "slug": "brand-guidelines",
+      "quality": "未评估"
+    },
+    {
+      "name": "logo-generator 设计模式库（8 条参数化原则 + 构图模式 + 检查清单）",
+      "role": "C",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "logo / App Icon / 品牌图形",
+      "fallback": "→ 上游仓库 → 原则人工应用",
+      "source": "源 `https://github.com/op7418/logo-generator-skill`（`references/design_patterns.md`）；不可达时读本地存档 `~/Desktop/Design/logo-generator-references/design_patterns.md`",
+      "slug": "logo-design-patterns",
+      "quality": "未评估"
+    },
+    {
+      "name": "logo-generator 背景风格库（12 种展示背景规格：色值/噪点/纹理/氛围/饱和度）",
+      "role": "C",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "海报 / 展示图 / logo showcase 背景",
+      "fallback": "→ GitHub 直读 → 本地兜底",
+      "source": "源 `https://github.com/op7418/logo-generator-skill`（`references/background_styles.md`）；不可达时读本地存档 `~/Desktop/Design/logo-generator-references/background_styles.md`",
+      "slug": "logo-background-styles",
+      "quality": "未评估"
+    },
+    {
+      "name": "logo-generator WebGL 动态背景规格",
+      "role": "C",
+      "form": "规则",
+      "level": "兜底",
+      "scenarios": "网页动态背景 / C2 动效",
+      "fallback": "→ GitHub 直读 → 本地兜底",
+      "source": "源 `https://github.com/op7418/logo-generator-skill`（`references/webgl_backgrounds.md`）；不可达时读本地存档 `~/Desktop/Design/logo-generator-references/webgl_backgrounds.md`",
+      "slug": "logo-webgl-backgrounds",
+      "quality": "未评估"
+    },
+    {
+      "name": "hallmark anti-patterns 约束集（反 AI 生成禁忌：默认字体/渐变文字/emoji 图标/编造指标/假 chrome/标题斜体/transition-all/重绘 UI chrome…）",
+      "role": "C",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "网页 / 通用（去 AI 味**前置约束**，环节 2 常驻，产出前转译进约束集）",
+      "fallback": "→ 本地 `references/anti-patterns.md` 直读（基线见 MIRROR.md）",
+      "source": "上游 `https://github.com/nutlope/hallmark`；本地抄本 `references/anti-patterns.md`（逐字节相同，见 MIRROR.md）",
+      "slug": "hallmark-anti-patterns",
+      "quality": "未评估"
+    },
+    {
+      "name": "hallmark genre 允许/禁止清单（editorial / modern-minimal / atmospheric / playful 各自的允许项与禁止项）",
+      "role": "C",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "网页 / 通用（按 genre 信号加载对应文件）",
+      "fallback": "→ 本地 `references/anti-patterns.md` 直读（基线见 MIRROR.md）",
+      "source": "上游 `https://github.com/nutlope/hallmark`；本地抄本 `references/genres/*.md`（见 MIRROR.md）",
+      "slug": "hallmark-genre-bans",
+      "quality": "未评估"
+    },
+    {
+      "name": "interfaces cheat-sheet 约束集（数值/配方级 craft：只用 woff2 / 语义 token 分层（禁按外观命名/跨角色复用）/ 按钮按压 0.95-0.98 / 图标 cross-fade / hit-area 24-44-40 / hover 包 @media (hover:hover) / text-wrap balance+pretty / 逻辑属性 / 智能标点 / 文案动词开头+每流程一词 / 对比度按实际渲染背景）",
+      "role": "C",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "网页 / 通用（细节级 craft，环节 2 转译；机器子集已由 design_audit 的 CS-* 检查覆盖）",
+      "fallback": "→ 官网直读（静态文档） → 人工应用",
+      "source": "官网 `https://interfaces.dev/cheat-sheet`；机器子集（pi/DSH 同源）`https://github.com/haohaiHuang/my-pi-skills`（`tools/lib/cheat.mjs`）",
+      "slug": "interfaces-cheat-sheet",
+      "quality": "未评估"
+    },
+    {
+      "name": "Fluid Functionalism（动效设计哲学/约束：动效服务于功能目的「motion is information, not decoration」，spring 三分级/近场 hover/字体权重过渡/可访问性/Radix-Base UI）",
+      "role": "C",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "网页动效（动效原则/纪律——不贡献视觉「候选方向」，只定「为什么动/怎么动」；C2 环节 2 约束）",
+      "fallback": "→ GitHub 直读（`skills/review-animations/STANDARDS.md`） → 官网直读（静态文档） → 人工应用转译进约束集",
+      "source": "源 `https://github.com/emilkowalski/skills`（`skills/review-animations/STANDARDS.md`：频率表/缓动决策序/时长表/物理感，EM-* 机器子集真源）；官网 `https://www.fluidfunctionalism.com/`",
+      "slug": "fluid-functionalism",
+      "quality": "未评估"
+    },
+    {
+      "name": "emilkowalski/skills（动效工程技能集：`review-animations` 的 `STANDARDS.md` = 频率表/缓动决策序/时长表/物理感，即 **EM-* 机器 gate 的真源**；`animate` 实现指导 / `animation-vocabulary` 术语 / `emil-design-eng` 界面工程品味 / `performance-cheatsheet` 性能）",
+      "role": "C",
+      "form": "转译",
+      "level": "次",
+      "scenarios": "网页动效（C2 环节 2 约束：动效标准/实现纪律/术语；机器子集见 EM-*）",
+      "fallback": "→ GitHub 直读（`skills/review-animations/STANDARDS.md` 等） → 人工转译进约束集",
+      "source": "源 `https://github.com/emilkowalski/skills`",
+      "slug": "emilkowalski-skills",
+      "quality": "未评估"
+    },
+    {
+      "name": "kami 技能（排版骨架 / 视觉语言 → HTML 产物）",
+      "role": "E",
+      "form": "骨架",
+      "level": "主",
+      "scenarios": "文档 / 海报排版 / 网页",
+      "fallback": "→ 手写 HTML 遵循令牌（文件导出见下条「文档导出」）",
+      "source": "`https://github.com/tw93/Kami`（其 `references/production.md` 写 HTML→PDF 走 WeasyPrint；文件导出改走下条退化链）",
+      "slug": "kami-skill",
+      "quality": "未评估"
+    },
+    {
+      "name": "文档导出（HTML → PDF / PPTX）",
+      "role": "E",
+      "form": "工具",
+      "level": "主",
+      "scenarios": "文档 / 海报 / PPT 交付（产物为文件时）",
+      "fallback": "→ **Chrome headless CLI**（实测通过）：`chrome --headless=new --disable-gpu --print-to-pdf=out.pdf --no-pdf-header-footer page.html`（macOS 的 chrome = `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`）——默认就印背景色/背景图（不必 `print-color-adjust`）、认 `@page{size:A4}`、分页与 `@page` 页码计数器均渲染；**旧旗标 `--print-to-pdf-no-header` 已失效，必须用 `--no-pdf-header-footer`** → 需 Chrome 不支持的高级排版（多栏平衡/自动目录/PDF 书签）才 `pip install weasyprint` → 需真 .pptx 文件时 `pip install python-pptx`，否则走 `guizang-ppt-skill`（HTML 演示形态）",
+      "source": "Chrome 154 实测（`--headless=new`）；Playwright 的 `chrome-headless-shell` 同命令亦可用（备用）；校验用 `pdf` 技能（pdftoppm 渲染目视审查 / pdftotext 取字 / pdfinfo 查页幅页数）+ pypdf（合并/拆分/取页）；kami `references/production.md` Part 1 写的是 WeasyPrint，改走本退化链",
+      "slug": "doc-export",
+      "quality": "未评估"
+    },
+    {
+      "name": "huashu-design（HTML 高保真原型/幻灯片/动画）",
+      "role": "E",
+      "form": "工具",
+      "level": "主",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ kami / 手写 HTML",
+      "source": "`https://github.com/alchaincyf/huashu-design`",
+      "slug": "huashu-design",
+      "quality": "未评估"
+    },
+    {
+      "name": "baoyu-design（HTML 设计产物：mockup/deck/落地页）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ huashu-design",
+      "source": "仓库 `https://github.com/JimLiu/baoyu-design`（注意：非 baoyu-ai，npm 无包）",
+      "slug": "baoyu-design",
+      "quality": "未评估"
+    },
+    {
+      "name": "frontend-design（anthropics/skills）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "网页 / Mac",
+      "fallback": "→ 手写 HTML/CSS",
+      "source": "`https://github.com/anthropics/skills`（skill 路径 `skills/frontend-design/`）",
+      "slug": "frontend-design",
+      "quality": "未评估"
+    },
+    {
+      "name": "gpt-image-2（图像生成/编辑）",
+      "role": "E",
+      "form": "工具",
+      "level": "主",
+      "scenarios": "海报 / 杂志插图",
+      "fallback": "→ 其他绘图工具",
+      "source": "源仓库 `https://github.com/Wangnov/gpt-image-2-skill`",
+      "slug": "gpt-image-2",
+      "quality": "未评估"
+    },
+    {
+      "name": "imagegen（openai/skills 官方图像生成）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "海报 / 杂志插图",
+      "fallback": "→ gpt-image-2",
+      "source": "`https://github.com/openai/skills`（skill 路径 `skills/imagegen/`）",
+      "slug": "imagegen",
+      "quality": "未评估"
+    },
+    {
+      "name": "Figma 家族（openai/skills：generate/implement/design-system-rules）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "APP / 网页",
+      "fallback": "→ HTML 原型",
+      "source": "`https://github.com/openai/skills`（skills/figma-*）",
+      "slug": "figma-family",
+      "quality": "未评估"
+    },
+    {
+      "name": "guizang-ppt-skill（横向翻页网页 PPT）",
+      "role": "E",
+      "form": "工具",
+      "level": "主",
+      "scenarios": "PPT",
+      "fallback": "→ kami slides 路径",
+      "source": "`https://github.com/op7418/guizang-ppt-skill`",
+      "slug": "guizang-ppt-skill",
+      "quality": "未评估"
+    },
+    {
+      "name": "motion（Motion.dev 官方，动效）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "通用（网页动效）",
+      "fallback": "→ motion-dev-animations / CSS 动画",
+      "source": "`https://github.com/motiondivision/motion`（⚠️ 该仓库为 JS 库非 skill，且与 motion-dev-animations 同型，按装前规则不装）",
+      "slug": "motion-lib",
+      "quality": "未评估"
+    },
+    {
+      "name": "motion-dev-animations（动效补充）",
+      "role": "E",
+      "form": "工具",
+      "level": "兜底",
+      "scenarios": "通用（网页动效）",
+      "fallback": "→ CSS 动画",
+      "source": "`https://github.com/199-biotechnologies/motion-dev-animations-skill`",
+      "slug": "motion-dev-animations",
+      "quality": "未评估"
+    },
+    {
+      "name": "Anime.js（动效补充）",
+      "role": "E",
+      "form": "工具",
+      "level": "兜底",
+      "scenarios": "通用（动效）",
+      "fallback": "→ motion",
+      "source": "`https://animejs.com/`",
+      "slug": "animejs",
+      "quality": "未评估"
+    },
+    {
+      "name": "hyperframes（HTML 渲染视频/动画）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "通用（视频）",
+      "fallback": "→ 静态 HTML 分段",
+      "source": "`https://github.com/heygen-com/hyperframes`",
+      "slug": "hyperframes",
+      "quality": "未评估"
+    },
+    {
+      "name": "diagram-design（架构/流程/图表 SVG）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "通用（图表）",
+      "fallback": "→ 手写 SVG",
+      "source": "`https://github.com/cathrynlavery/diagram-design`",
+      "slug": "diagram-design",
+      "quality": "未评估"
+    },
+    {
+      "name": "theme-factory / brand-guidelines / canvas-design / algorithmic-art（anthropics）",
+      "role": "E",
+      "form": "工具",
+      "level": "兜底",
+      "scenarios": "通用",
+      "fallback": "→ 手动应用",
+      "source": "`https://github.com/anthropics/skills`",
+      "slug": "anthropics-tools",
+      "quality": "未评估"
+    },
+    {
+      "name": "OpenAI imagegen（官方图像）",
+      "role": "E",
+      "form": "工具",
+      "level": "兜底",
+      "scenarios": "海报 / 杂志",
+      "fallback": "→ gpt-image-2",
+      "source": "`https://github.com/openai/skills`（skills/imagegen/）",
+      "slug": "openai-imagegen",
+      "quality": "未评估"
+    },
+    {
+      "name": "OpenMotion（AI 动效导演工具：描述→可编辑场景计划→canvas+timeline→导出视频/WebM/HTML；免费，兼容 Claude Code/Codex 订阅）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "视频动效（品牌片/产品视频/logo 动效/说明片）",
+      "fallback": "→ hyperframes（HTML 渲染） → 手动视频工具",
+      "source": "官网 `https://openmotion.design/`（macOS/Windows）",
+      "slug": "openmotion",
+      "quality": "未评估"
+    },
+    {
+      "name": "OpenPencil CLI（设计文件工具箱：直读 .fig/.pen 源数据——色板含使用频次/字体栈/间距/组件/页面结构；HTML↔fig 转换桥；软依赖，低频高价值——仅参考或产物为设计文件时接入）",
+      "role": "E",
+      "form": "工具",
+      "level": "次",
+      "scenarios": "APP / 网页 / Mac（环节 1 参考为 .fig/.pen 时源数据直读，证据等级最高；环节 2 token 导出为约束；环节 3 HTML↔fig 转换；环节 4 .fig 产物机器校验——design_audit 只管 HTML/CSS）",
+      "fallback": "→ Figma 家族 / 人工核对（未装时）",
+      "source": "官网 `https://openpencil.dev`；仓库 `https://github.com/open-pencil/open-pencil`（MIT，开源 Figma 替代）；`npm install -g @open-pencil/cli`；版本自检 `openpencil --version`。**实测（2026-09-29，当时 v0.15.1；版本变动请复测，勿套用旧结论）**：可用 = info / tree / find / node / pages / lint / analyze colors-typography-spacing-clusters / variables / export png-svg-html-fig / **import（HTML→fig 已修）** / eval；**不可用** = `export -f png --thumbnail`（共享导出路径未支持）、`query`（XPath `evaluateXPathToNodes is not a function`，用 `find --type/--name` 替代）；桌面端省略文件参数即连实时画布（Live 模式）",
+      "slug": "openpencil",
+      "quality": "未评估"
+    },
+    {
+      "name": "Kami 三查（取色 R≥G>B / 品牌色面积 ≤5% / 页面密度 60-80%）",
+      "role": "V",
+      "form": "规则",
+      "level": "主",
+      "scenarios": "通用排版",
+      "fallback": "→ 取色器 + 目测 → 三条规则人脑执行",
+      "source": "本地 `~/Desktop/Design/kami-design-principles/README.md`（三查章节）",
+      "slug": "kami-sancha",
+      "quality": "未评估"
+    },
+    {
+      "name": "huashu 5 维评审（设计成品多维度审查）",
+      "role": "V",
+      "form": "规则",
+      "level": "主",
+      "scenarios": "网页 / 通用",
+      "fallback": "→ Kami 三查 + 人工评审",
+      "source": "`https://github.com/alchaincyf/huashu-design`（5 维评审章节）",
+      "slug": "huashu-5dim",
+      "quality": "未评估"
+    },
+    {
+      "name": "Zine 风格一致性自检（对照选定风格族的色板/质感/排版核对）",
+      "role": "V",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "海报 / 杂志",
+      "fallback": "→ 人工对照 style-families.md",
+      "source": "本地 `~/Desktop/Design/zine-style-references/style-families.md`",
+      "slug": "zine-consistency",
+      "quality": "未评估"
+    },
+    {
+      "name": "design-qa-checklist（UI QA 清单）",
+      "role": "V",
+      "form": "规则",
+      "level": "主",
+      "scenarios": "APP（交互可用性）",
+      "fallback": "→ 手动过导航/状态/反馈三问",
+      "source": "skill 仓库 `https://github.com/Owl-Listener/designer-skills`（子技能 `design-ops/skills/design-qa-checklist/`）",
+      "slug": "design-qa-checklist",
+      "quality": "未评估"
+    },
+    {
+      "name": "设计研究 UX 方法（design-research 组 12 个已装：affinity-diagram / card-sort-analysis / diary-study-plan / empathy-map / interview-script / jobs-to-be-done / journey-map / research-repository / summarize-interview / survey-design / usability-test-plan / user-persona；上游共 14，未装 behavioural-analytics / qual-quant-triangulation）",
+      "role": "V",
+      "form": "规则",
+      "level": "主",
+      "scenarios": "APP / 网页（UX 调研）",
+      "fallback": "→ 手动走方法步骤",
+      "source": "同上仓库 `https://github.com/Owl-Listener/designer-skills` 的 `design-research/skills/`（slug `design-research-methods`）",
+      "slug": "design-research-methods",
+      "quality": "未评估"
+    },
+    {
+      "name": "logo-generator 图形质量底线（元素 ≤5-6 / 留白 ≥40% / 线宽 2.5-4px / 单焦点 / 缩放 16-512）",
+      "role": "V",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "logo / App Icon / 品牌图形",
+      "fallback": "→ 上游仓库 → 原则人工应用",
+      "source": "源 `https://github.com/op7418/logo-generator-skill`（`references/design_patterns.md` Part 0 + Part 4）；不可达时读本地存档 `~/Desktop/Design/logo-generator-references/design_patterns.md`",
+      "slug": "logo-quality-floor",
+      "quality": "未评估"
+    },
+    {
+      "name": "hallmark slop-test 58 gates（去 AI 味**验收**：视觉/结构/动效/多样性/布局安全/排版/输入态/对比度/导航页脚/诚实文案/chrome/token 纪律/响应式非谈判项）",
+      "role": "V",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "网页 / 通用（产出后校验；机器可判定子集已由 design_audit 合并执行，pi/DSH 同源）",
+      "fallback": "→ 本地 `references/slop-test.md` 直读（基线见 MIRROR.md）",
+      "source": "上游 `https://github.com/nutlope/hallmark`；本地抄本 `references/slop-test.md`（见 MIRROR.md）；机器子集 `https://github.com/haohaiHuang/my-pi-skills`（`tools/lib/`）",
+      "slug": "hallmark-slop-test",
+      "quality": "未评估"
+    },
+    {
+      "name": "kill-ai-slop 反 AI slop 检测 patterns 转译（KS-* 子集：cozy 暖洗色 / 默认语义彩虹 / 单色状态框 / 衬线乱入 UI / AI 文案腔（含中文词组）；补 hallmark 58 gates 未机器化/未覆盖的 tells；与 gates 重合部分（渐变/卡中卡/编造指标等）不转译）",
+      "role": "V",
+      "form": "规则",
+      "level": "次",
+      "scenarios": "网页 / 通用（产出后校验；机器子集 KS-* 已并入反 slop 机器扫描——命中为 warn 级疑似，需人工 Triage；品牌/编辑语境可豁免）",
+      "fallback": "→ 无（机器直接执行）→ 模型按环节 4 Triage 确认",
+      "source": "官网 `https://killaislop.com/`（含多语言 slop 图鉴）；仓库 `https://github.com/yetone/kill-ai-slop`（`skill/references/detection.md`，Apache-2.0）；机器子集 `https://github.com/haohaiHuang/my-pi-skills`（`tools/lib/kill-slop.mjs`，转译取舍见文件头注释）",
+      "slug": "kill-ai-slop",
+      "quality": "未评估"
+    }
+  ],
+  "routes": {
+    "A1": {
+      "1": [
+        "refero-design",
+        "beautiful-ui",
+        "minimal-gallery",
+        "dembrandt",
+        "mobbin",
+        "openpencil",
+        "design-research-methods"
+      ],
+      "2": [
+        "kami-skeleton",
+        "refero-design",
+        "design-md-skill",
+        "design-md"
+      ],
+      "3": [
+        "kami-skill",
+        "huashu-design",
+        "figma-family",
+        "motion-lib"
+      ],
+      "4": [
+        "kami-sancha",
+        "design-qa-checklist",
+        "huashu-5dim"
+      ]
+    },
+    "A2": {
+      "1": [
+        "refero-design",
+        "aceternity",
+        "21st-dev",
+        "boardui",
+        "watermelon-ui",
+        "linear-dark",
+        "saasui-dashboard",
+        "dash-ui",
+        "dembrandt",
+        "openpencil",
+        "undraw",
+        "component-gallery",
+        "unsplash",
+        "pexels",
+        "design-research-methods"
+      ],
+      "2": [
+        "kami-skeleton",
+        "refero-design",
+        "design-md-skill",
+        "poster-compositions-landing",
+        "design-md"
+      ],
+      "3": [
+        "huashu-design",
+        "kami-skill",
+        "frontend-design"
+      ],
+      "4": [
+        "kami-sancha",
+        "huashu-5dim"
+      ]
+    },
+    "A3": {
+      "1": [
+        "refero-design",
+        "voltagent",
+        "dembrandt",
+        "openpencil"
+      ],
+      "2": [
+        "kami-skeleton",
+        "refero-design",
+        "design-md"
+      ],
+      "3": [
+        "frontend-design"
+      ],
+      "4": [
+        "kami-sancha",
+        "huashu-5dim"
+      ]
+    },
+    "B1": {
+      "1": [
+        "zine-style-library",
+        "poster-compositions",
+        "orange-line-illustration",
+        "poster-house",
+        "flashbak",
+        "studio-dumbar",
+        "unsplash",
+        "pexels"
+      ],
+      "2": [
+        "zine-family-recipes",
+        "poster-compositions",
+        "logo-background-styles"
+      ],
+      "3": [
+        "gpt-image-2",
+        "kami-skill",
+        "doc-export"
+      ],
+      "4": [
+        "zine-consistency",
+        "poster-compositions",
+        "kami-sancha"
+      ]
+    },
+    "B2": {
+      "1": [
+        "zine-style-library",
+        "orange-line-illustration",
+        "poster-house",
+        "flashbak",
+        "undraw",
+        "lxgw-wenkai",
+        "unsplash",
+        "pexels",
+        "tw93-blog"
+      ],
+      "2": [
+        "zine-family-recipes",
+        "kami-spec",
+        "poster-compositions"
+      ],
+      "3": [
+        "gpt-image-2",
+        "kami-skill"
+      ],
+      "4": [
+        "zine-consistency",
+        "kami-sancha"
+      ]
+    },
+    "B3": {
+      "1": [],
+      "2": [
+        "kami-skeleton"
+      ],
+      "3": [
+        "guizang-ppt-skill",
+        "doc-export"
+      ],
+      "4": []
+    },
+    "C1": {
+      "1": [
+        "lucide",
+        "google-fonts",
+        "hero-patterns",
+        "21st-dev",
+        "uiverse",
+        "reicon",
+        "beui",
+        "boardui",
+        "watermelon-ui",
+        "saasui-dashboard",
+        "dash-ui",
+        "undraw",
+        "iconify",
+        "iconpark",
+        "source-han",
+        "lxgw-wenkai",
+        "component-gallery",
+        "unsplash",
+        "pexels",
+        "svgrepo",
+        "coolors",
+        "codrops"
+      ],
+      "2": [
+        "kami-skeleton"
+      ],
+      "3": [
+        "21st-dev",
+        "uiverse"
+      ],
+      "4": [
+        "kami-sancha"
+      ]
+    },
+    "C2": {
+      "1": [
+        "transitions-dev",
+        "liquid-gooey",
+        "beui",
+        "codrops",
+        "blobmaker"
+      ],
+      "2": [
+        "fluid-functionalism",
+        "interfaces-cheat-sheet",
+        "emilkowalski-skills"
+      ],
+      "3": [
+        "motion-lib",
+        "motion-dev-animations",
+        "animejs"
+      ],
+      "4": []
+    },
+    "C3": {
+      "1": [],
+      "2": [
+        "kami-skeleton"
+      ],
+      "3": [
+        "kami-skill",
+        "doc-export"
+      ],
+      "4": [
+        "kami-sancha"
+      ]
+    }
+  },
+  "logoExtra": {
+    "1": [
+      "logggos",
+      "logo-archive",
+      "logoinspo",
+      "logosystem",
+      "logobook"
+    ],
+    "2": [
+      "logo-design-patterns"
+    ],
+    "4": [
+      "logo-quality-floor"
+    ]
+  },
+  "hallmarkExtra": {
+    "2": [
+      "hallmark-anti-patterns",
+      "hallmark-genre-bans"
+    ],
+    "4": [
+      "hallmark-slop-test",
+      "kill-ai-slop"
+    ]
+  },
+  "cheatExtra": {
+    "2": [
+      "interfaces-cheat-sheet"
+    ]
+  },
+  "buckets": {
+    "minimal": "极简现代：干净留白/几何/现代无衬线（refero 同品类主池）",
+    "editorial": "编辑杂志：网格/衬线/印刷感/克制（kami/zine 编辑向/纽约客插画）",
+    "darktech": "暗色科技：深底/霓虹/终端/仪表盘（cobalt/terminal 系）",
+    "warmpaper": "暖纸人文：暖底/书卷气/克制排版（kami 暖纸/lumen/atmospheric 系）"
+  },
+  "paletteLayers": {
+    "dataviz": {
+      "desc": "数据可视化配色层：图表/规格表/信息密度（stat-led/spec-sheet 系）",
+      "slugs": [
+        "saasui-dashboard",
+        "boardui",
+        "dash-ui"
+      ]
+    }
+  },
+  "routing": {
+    "logo|app icon|图标|icon|商标|brandmark|logo 设计|logo设计": {
+      "primary": [
+        "minimal"
+      ],
+      "secondary": [
+        "editorial",
+        "darktech"
+      ],
+      "extra": "logo"
+    },
+    "saas|落地页|landing|工具|product|startup": {
+      "primary": [
+        "minimal"
+      ],
+      "secondary": [
+        "darktech",
+        "editorial"
+      ]
+    },
+    "ai|agent|chat|对话|智能|copilot": {
+      "primary": [
+        "minimal"
+      ],
+      "secondary": [
+        "darktech",
+        "editorial"
+      ]
+    },
+    "数据|dashboard|仪表盘|analytics|监控|报表": {
+      "primary": [
+        "minimal"
+      ],
+      "secondary": [
+        "darktech"
+      ],
+      "palette": "dataviz"
+    },
+    "文档|docs|内容|article|博客|blog|阅读": {
+      "primary": [
+        "editorial"
+      ],
+      "secondary": [
+        "warmpaper",
+        "minimal"
+      ]
+    },
+    "海报|poster|品牌|brand|营销|campaign|视觉": {
+      "primary": [
+        "editorial"
+      ],
+      "secondary": [
+        "minimal",
+        "darktech"
+      ]
+    },
+    "电商|ecommerce|商城|shop|零售": {
+      "primary": [
+        "minimal"
+      ],
+      "secondary": [
+        "warmpaper",
+        "editorial"
+      ]
+    },
+    "演示|ppt|slides|deck|提案": {
+      "primary": [
+        "editorial"
+      ],
+      "secondary": [
+        "minimal",
+        "warmpaper"
+      ]
+    },
+    "移动|mobile|app|ios|android": {
+      "primary": [
+        "minimal"
+      ],
+      "secondary": [
+        "darktech",
+        "editorial"
+      ]
+    }
+  },
+  "bucketNotes": {
+    "darktech": "Linear 高端极简暗色（shadcn DESIGN.md）；Ghostty 终端暗色；桶契约 assets/tokens/darktech.css；refero 搜暗色工具类产品（Vercel/Raycast 暗色系）",
+    "warmpaper": "kami 暖纸底（本地 ~/Desktop/Design/kami-design-principles/）；桶契约 assets/tokens/warmpaper.css"
+  },
+  "qualityLevels": {
+    "优": "验证成功且多次一次通过",
+    "良": "验证成功",
+    "中": "提取部分失败/未验证",
+    "差": "多次回炉或不可达"
+  }
+}
