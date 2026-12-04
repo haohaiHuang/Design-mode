@@ -88,7 +88,7 @@ check(auditCases([...good, ...bad], BOOKS).length >= 5, `非法用例集被拦�
 
 // ---------- 真实数据 ----------
 const problems = auditCases(cases, playbooks);
-check(playbooks.length === 7, `真实数据：playbooks/ 读到 ${playbooks.length} 份（应 7）`);
+check(playbooks.length === 8, `真实数据：playbooks/ 读到 ${playbooks.length} 份（应 8）`);
 check(cases.length >= 12, `真实数据：${cases.length} 条用例`);
 check(problems.length === 0, `真实数据：${problems.length} 个问题${problems.length ? "\n   - " + problems.join("\n   - ") : ""}`);
 

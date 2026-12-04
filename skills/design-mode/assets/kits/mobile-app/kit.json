@@ -1,0 +1,22 @@
+{
+  "id": "mobile-app",
+  "name": "移动端 App / H5 客户端",
+  "summary": "顶部导航 + 分段筛选胶囊 + 44px+ 触控卡片流 + 底部 Tab Bar，适合 iOS/Android/H5 消费级与效率 App。",
+  "triggers": ["app", "mobile", "ios", "android", "h5", "小程序", "移动端", "手机", "消费级", "打卡", "记账", "客户端"],
+  "defaultBucket": "minimal",
+  "compatibleBuckets": ["minimal", "warmpaper", "darktech"],
+  "density": "comfortable",
+  "layout": {
+    "appFrameMax": "430px",
+    "touchTargetMin": "44px",
+    "tabBarHeight": "60px",
+    "cardGap": "12px"
+  },
+  "requiredStates": ["populated", "loading", "empty", "active-tab", "focus-visible"],
+  "antiPatterns": [
+    "禁止在移动端放多栏桌面侧栏或横向溢出宽表",
+    "禁止可点击控件高度低于 44px 或靠 hover 才暴露关键操作",
+    "禁止卡片之间塞满多层嵌套阴影，用 1px 边框 + 留白呼吸感区分"
+  ],
+  "sourceBasis": ["beautiful-ui", "refero-design"]
+}

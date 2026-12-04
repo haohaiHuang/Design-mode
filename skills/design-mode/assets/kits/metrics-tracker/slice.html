@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Metrics Tracker · Activity & Cost</title>
+  <style>
+    :root {
+      --bg: #F7F8FA; --surface: #FFFFFF; --surface-2: #EEF2F6; --border: #D5DBE4; --border-ctrl: #828E9F;
+      --fg: #161B22; --muted: #55606E; --accent: #1F5AE0; --accent-fg: #FFFFFF;
+      --success-subtle: #DCFCE7; --success-fg: #14532D;
+      --danger-subtle: #FEE2E2; --danger-fg: #7F1D1D;
+      --font-body: "IBM Plex Sans", "Source Han Sans SC", "PingFang SC", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; overflow-x: clip; -webkit-font-smoothing: antialiased; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 13.5px; line-height: 1.5; }
+    h1, h2 { overflow-wrap: anywhere; }
+    button, input { font-family: inherit; font-size: inherit; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 12px; top: 12px; z-index: 60; padding: 8px 12px; background: var(--accent); color: var(--accent-fg); border-radius: 6px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .head h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--border-ctrl); background: var(--surface); color: var(--fg); padding: 8px 12px; border-radius: 6px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: border-color 120ms var(--ease-out); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+    .kpi-lbl { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .metric { font-family: var(--font-mono); font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .delta { display: inline-block; margin-top: 8px; font-size: 11.5px; padding: 2px 8px; border-radius: 9999px; font-variant-numeric: tabular-nums; }
+    .delta-up { background: var(--success-subtle); color: var(--success-fg); }
+    .delta-down { background: var(--danger-subtle); color: var(--danger-fg); }
+    /* SLOT: chart-and-breakdown */
+    .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+    .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .readout { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; background: var(--surface-2); padding: 2px 8px; border-radius: 4px; }
+    .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; height: 156px; padding-top: 24px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; }
+    .bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--border); }
+    .bar { width: 100%; max-width: 28px; min-height: 8px; background: var(--accent); border: 0; border-radius: 4px 4px 0 0; cursor: pointer; position: relative; padding: 0; }
+    .bar-tip { display: none; position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--surface); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+    .bar:focus-visible .bar-tip { display: block; }
+    .bar-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; }
+    .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .err-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--danger-subtle); color: var(--danger-fg); padding: 12px 16px; border-radius: 6px; font-size: 12.5px; }
+    @media (hover: hover) { .bar:hover .bar-tip { display: block; } .btn:hover { border-color: var(--accent); } }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .split { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到统计正文</a>
+  <main id="main" class="wrap">
+    <header class="head">
+      <div>
+        <h1>应用用量与延迟追踪</h1>
+        <div id="win-sub" style="color: var(--muted); font-size: 12.5px;">统计窗口：2026-11-26 至 12-03 · UTC+8</div>
+      </div>
+      <div class="filters" role="group" aria-label="时间粒度">
+        <button class="btn" type="button" data-range="24h" aria-pressed="false">24 小时</button>
+        <button class="btn btn-primary" type="button" data-range="7d" aria-pressed="true">近 7 天</button>
+        <button id="export-csv" class="btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2.5V10M5 7l3 3 3-3M2.5 11.5v2h11v-2"/></svg>
+          <span>导出数据</span>
+        </button>
+      </div>
+    </header>
+    <div id="sync-banner" class="err-banner" role="status">
+      <span id="sync-msg">部分移动客户端离线队列尚未同步，统计将在重新联网后补齐。</span>
+      <button id="sync-btn" class="btn" type="button">立即刷新</button>
+    </div>
+    <section class="kpi-grid" aria-label="核心摘要"></section>
+    <section class="split">
+      <div class="card">
+        <div class="chart-head">
+          <div id="chart-title" style="font-weight: 600; font-size: 14px;">7 日活跃趋势（柱高与数值严格成比例）</div>
+          <span id="bar-readout" class="readout">焦点：D6 · 2,300</span>
+        </div>
+        <div id="bars" class="bars" aria-label="活跃趋势柱状图"></div>
+      </div>
+      <div class="card table-wrap">
+        <div style="font-weight: 600; font-size: 14px; margin-bottom: 8px;">高频页面分布</div>
+        <table>
+          <thead><tr><th>视图名称</th><th class="num">P95</th><th class="num">访问数</th></tr></thead>
+          <tbody id="view-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const DATA = {
+        "7d": {
+          win: "统计窗口：2026-11-26 至 12-03 · UTC+8", title: "7 日活跃趋势（柱高与数值严格成比例）", max: 2500,
+          kpis: [["本周活跃会话", "12,480", "+14.2%", 1], ["首屏加载 P95", "118ms", "-19ms", 1], ["崩溃回退率", "0.04%", "+0.01%", 0], ["平均单次时长", "6m 42s", "+38s", 1]],
+          bars: [["D1", 1450], ["D2", 1600], ["D3", 1800], ["D4", 1525], ["D5", 2125], ["D6", 2300], ["D7", 1975]],
+          rows: [["/app/reader", "96ms", "5,420"], ["/app/search", "148ms", "4,104"], ["/app/export", "215ms", "1,310"]],
+        },
+        "24h": {
+          win: "统计窗口：最近 24 小时（每 4 小时分桶）· UTC+8", title: "24 小时分时段趋势（柱高与数值严格成比例）", max: 625,
+          kpis: [["24h 活跃会话", "2,450", "+8.4%", 1], ["首屏加载 P95", "104ms", "-14ms", 1], ["崩溃回退率", "0.02%", "-0.02%", 1], ["平均单次时长", "7m 05s", "+23s", 1]],
+          bars: [["00h", 125], ["04h", 75], ["08h", 350], ["12h", 525], ["16h", 475], ["20h", 600], ["23h", 300]],
+          rows: [["/app/reader", "88ms", "1,180"], ["/app/search", "132ms", "890"], ["/app/export", "194ms", "380"]],
+        },
+      };
+      const kpiBox = document.querySelector(".kpi-grid"), barsBox = document.getElementById("bars");
+      const rowsBox = document.getElementById("view-rows"), readout = document.getElementById("bar-readout");
+      const render = (key) => {
+        const d = DATA[key];
+        document.getElementById("win-sub").textContent = d.win;
+        document.getElementById("chart-title").textContent = d.title;
+        kpiBox.innerHTML = d.kpis.map(([l, m, dl, up]) => `<div class="card"><div class="kpi-lbl">${l}</div><div class="metric">${m}</div><span class="delta ${up ? "delta-up" : "delta-down"}">${dl}</span></div>`).join("");
+        barsBox.innerHTML = d.bars.map(([lbl, val]) => {
+          const pct = Math.round((val / d.max) * 100);
+          return `<div class="bar-col"><div class="bar-track"><button class="bar" type="button" style="height:${pct}%" data-lbl="${lbl}" data-val="${val.toLocaleString()}" aria-label="${lbl} 活跃会话 ${val.toLocaleString()}"><span class="bar-tip">${val.toLocaleString()}</span></button></div><span class="bar-lbl">${lbl}</span></div>`;
+        }).join("");
+        barsBox.querySelectorAll(".bar").forEach((b) => {
+          const show = () => { readout.textContent = `焦点：${b.dataset.lbl} · ${b.dataset.val}`; };
+          b.addEventListener("mouseenter", show); b.addEventListener("focus", show);
+        });
+        const peak = d.bars.reduce((a, b) => (b[1] > a[1] ? b : a));
+        readout.textContent = `峰值：${peak[0]} · ${peak[1].toLocaleString()}`;
+        rowsBox.innerHTML = d.rows.map(([p, ms, cnt]) => `<tr><td><code>${p}</code></td><td class="num">${ms}</td><td class="num">${cnt}</td></tr>`).join("");
+      };
+      document.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => {
+        document.querySelectorAll("[data-range]").forEach((x) => { const on = x === b; x.classList.toggle("btn-primary", on); x.setAttribute("aria-pressed", String(on)); });
+        render(b.dataset.range);
+      }));
+      document.getElementById("sync-btn").addEventListener("click", () => { document.getElementById("sync-msg").textContent = "已重连同步队列，最近 30 秒增量事件已纳入统计。"; });
+      document.getElementById("export-csv").addEventListener("click", (e) => { const s = e.currentTarget.querySelector("span"); s.textContent = "已生成 CSV"; setTimeout(() => { s.textContent = "导出数据"; }, 1400); });
+      render("7d");
+    })();
+  </script>
+</body>
+</html>

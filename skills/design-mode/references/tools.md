@@ -1,32 +1,34 @@
-# 工具与数据源
+# 工具与数据源（Design-mode 3.0）
 
-## 确定性工具（pi extension `design-router`）
+## 确定性工具（Extension 工具 × 跨平台零依赖 CLI 同源）
 
-| 工具 | 用途 | 在哪一步 |
-|---|---|---|
-| `design_route <特征>` | 需求特征 → 推荐风格桶组合 + 桶健康度（空桶带查询指引） | 环节 1 第一步 |
-| `design_research <branch> <query>` | 调研退化链：本地台账 → refero 探测 → web 搜索，带证据来源 | 环节 1 |
-| `design_lookup` | 资源三维索引查询（角色 × 形态 × 层级），输出桶 + 质量等级，差质沉底 | 环节 1 / 纯查询 |
-| `design_tokens <bucket> [--parts]` | 取单桶 token 契约片段（≤120 行），不读整个 CSS | 环节 2 |
-| `design_diversity c1 c2 c3` | 3 候选差异度机器校验（色相 / 字体 / 来源桶） | 环节 1 收尾 |
-| `design_audit <目标>` | 机器化反模式扫描（Hallmark 可机器化 gate + 环节 4 扫描 + kill-ai-slop 子集） | 环节 4 |
-| `design_contrast <目标>` | WCAG 对比度（含继承链配对、ink-on-ink） | 环节 4 |
-| `design_handoff_check <designs>` | 交付物自洽核对 HC-1~HC-9 | 转开发前 |
-| `design_quality report\|query` | 质量信号记账（本地文件，不入 git） | 任务收尾 |
-| `hallmark_study_fetch <url>` | URL → DNA 快验（字体 / 色值 / 间距 / 结构信号） | reference-study |
+> 无 extension 时（Claude Code / Antigravity / Codex 等），直接用仓库或安装目录自带的零依赖 CLI：`node tools/<cmd>.mjs`（不需 npm install）。
 
-**验证升级**：`dembrandt <url> --design-md --save-output`（全局 npm CLI，真浏览器渲染，产精确计算值 + 规范 DESIGN.md）—— `hallmark_study_fetch` 快验不够时用。
+| Extension 工具 | 跨平台 CLI | 用途 | 适用阶段 |
+|---|---|---|---|
+| `design_kit` | `node tools/kit.mjs [<id>] [--query <词>] [--slice]` | **3.0 Vibe Coding 首选**：匹配/读取内置 6 套前端产品 UI 套件 + 黄金切片 + 预渲染锚点图 | 选型/落码 |
+| `design_tokens` | `node tools/tokens.mjs <bucket> [--format tailwind-v4\|tailwind-v3\|shadcn\|css] [--accent #HEX] [--tone balanced\|expressive] [--semantic] \| --domain` | 取单桶契约、导出主流栈变量（含品牌主色注入、自动对比度与表现力语气扩展）、或输出封闭值域 JSON | 约束/落码 |
+| `design_route` | `node tools/route.mjs <特征>` | 需求特征 → 命中内置产品套件 + 推荐风格桶组合 + 桶健康度 | 调研/定位 |
+| `design_research` | `node tools/research.mjs <branch> <query>` | 外网调研退化链（本地台账 → refero → web 搜索），仅在内置套件未命中或需外站参考时用 | 调研补充 |
+| `design_lookup` | `node tools/lookup.mjs <branch> <stage>` | 资源三维索引查询（角色 × 形态 × 层级），输出桶与质量等级 | 按需查源 |
+| `design_diversity` | `node tools/diversity.mjs <c1> <c2> <c3>` | 3 候选差异度校验（≥2 桶且来源资源两两不同；`dataviz` 不计入桶数） | 调研收尾 |
+| `design_audit` | `node tools/audit.mjs <目标>` | 反模式扫描（Hallmark gates + 动效 EM-* + kill-ai-slop KS-* + a11y DR-A*） | 校验 |
+| `design_contrast` | `node tools/contrast.mjs <目标>` | WCAG 2.1 + APCA 对比度校验（含继承链与 CSS 变量） | 校验 |
+| `design_handoff_check` | `node tools/handoff.mjs <designs 或 .design>` | 交付物与契约一致性核对（HC-1~HC-9 / `.design/SPEC.md` VS-1~VS-4） | 转开发/收尾 |
+| `design_quality` | `node tools/quality.mjs report\|query ...` | 参考来源客观质量信号记账 | 收尾 |
+| `hallmark_study_fetch` | `node tools/study.mjs <url>` | URL → DNA 初筛草稿（字体/色值/间距/结构信号） | 参考萃取 |
+| —（CLI 专属） | `node tools/check.mjs <目标>` | 值域越界硬门禁（字号/圆角/时长与曲线），退出码 1 即 FAIL | 校验 |
+| —（CLI 专属） | `node extensions/design-router/scripts/design-render.mjs <file\|http://localhost:PORT> --size desktop,tablet,mobile --json` | 真浏览器渲染核对（RND-1..10：溢出/注释自毁/令牌断链/CJK 回退/计算样式值域/截图） | 渲染核对 |
+
+**验证升级**：`dembrandt <url> --design-md --save-output`（真浏览器渲染，产精确计算值 + 规范 DESIGN.md）—— `hallmark_study_fetch` 快验不够时用。
 
 ## 数据源
 
-- 资源台账（个人）：`~/resources/design-references.md`
-- 资源三维索引：`references/registry.md`（生成物 `data/registry.json`，**禁止手改**）
-- 环节操作手册：`references/workflow.md`
-- 桶契约：`assets/tokens/<bucket>.css`（5 份：4 桶 + dataviz 配色层；37 变量 + `.ds-btn` / `.ds-card` / `.ds-field`）+ `assets/signature.json`（5 份 × 字体对 / 色派 / 留白档 / 标志手法 + 可测特征）。**CSS 只声明 `--pick-*` 推导参数**，字号 / 圆角 / 时长 / 曲线由 `tools/lib/value-domain.mjs` 的封闭值域算出（`node tools/tokens.mjs --domain` 可读）
-- 上游基线：`MIRROR.md`（每个抄入文件的来源与指纹）
+- **内置 6 套 HTML 与 App 套件**：`assets/kits/<id>/`（`mobile-app` / `desktop-app` / `interactive-html` / `launch-page` / `editorial-reader` / `metrics-tracker`），含 `kit.json`、`slice.html` 与 `anchor.{desktop,mobile}.png`
+- **桶契约**：`assets/tokens/<bucket>.css`（5 份：4 桶 + dataviz 配色层）+ `assets/signature.json`；字号/圆角/时长/曲线由 `tools/lib/value-domain.mjs` 推导
+- **资源三维索引**：`references/registry.md`（生成物 `tools/data/registry.json`，**禁止手改**）
+- **上游基线**：`MIRROR.md`
 
 ## 依赖分层
 
-① **判断**（本 skill）随技能树走，缺了就是技能不完整；② **执行能力**（浏览器 / 视觉直读 / token 萃取 / PDF 校验）是机器能力，缺失时**不得声称"渲染核对通过"**，只能标"未核对"；③ **形态适配**（文档排版 / PPT / 插画）可选，缺失时手写 HTML 并**声明形态降级**。
-
-**引用能力，不引用技能名** —— 名字会变（停更 / 改名 / 下架），能力不会。资源名单的真源是 `registry.md`。
+① **判断**（本 skill）随技能树走；② **执行能力**（浏览器 / 视觉直读 / token 萃取）缺失时不得声称「渲染核对通过」，只能标「未核对」；③ **跨平台退化**：无 extension 时直接跑 `node tools/*.mjs`。**引用能力，不引用宿主机专属路径。**

@@ -24,13 +24,13 @@ const check = (cond, name) => {
   if (!cond) failed = true;
 };
 
-// 10 个工具都在（少一个 = 注册被误删）。具名写死：从 index.ts 导出预期值等于被测对象自证。
-const EXPECTED = "design_audit,design_contrast,design_diversity,design_handoff_check,design_lookup,design_quality,design_research,design_route,design_tokens,hallmark_study_fetch"
+// 11 个工具都在（少一个 = 注册被误删）。具名写死：从 index.ts 导出预期值等于被测对象自证。
+const EXPECTED = "design_audit,design_contrast,design_diversity,design_handoff_check,design_kit,design_lookup,design_quality,design_research,design_route,design_tokens,hallmark_study_fetch"
   .split(",")
   .sort();
 check(
   JSON.stringify(Object.keys(tools).sort()) === JSON.stringify(EXPECTED),
-  `注册工具恰为 10 个（实际 ${Object.keys(tools).length}）`,
+  `注册工具恰为 11 个（实际 ${Object.keys(tools).length}）`,
 );
 
 const dir = mkdtempSync(join(tmpdir(), "dr-smoke-"));
@@ -69,8 +69,32 @@ rmSync(designs, { recursive: true, force: true });
 const tokens = await run("design_tokens", { bucket: "minimal" });
 check(tokens.split("\n").length <= 120, `design_tokens 输出 ≤120 行（${tokens.split("\n").length}）`);
 check(tokens.includes("四要素") && tokens.includes("--bg:") && tokens.includes(".ds-btn"), "design_tokens 含四要素 + 变量 + 组件");
-const tokensBad = await run("design_tokens", { bucket: "brutalist" });
-check(tokensBad.includes("未知桶") && tokensBad.includes("minimal"), "design_tokens 未知桶报错并列出可选项");
+  const tokensBad = await run("design_tokens", { bucket: "brutalist" });
+  check(tokensBad.includes("未知桶") && tokensBad.includes("minimal"), "design_tokens 未知桶报错并列出可选项");
+  const domainOut = await run("design_tokens", { domain: true });
+  check(domainOut.includes('"fontSizes"') && domainOut.includes('"easings"'), "design_tokens domain=true 输出封闭值域 JSON");
+  const twOut = await run("design_tokens", { bucket: "darktech", format: "tailwind-v4", accent: "#10B981" });
+  check(twOut.includes("@theme") && twOut.includes("#10B981") && twOut.includes("#0A0A0B"), "design_tokens 支持 tailwind-v4 + 品牌主色自动对比度");
+  const expOut = await run("design_tokens", { bucket: "minimal", format: "shadcn", tone: "expressive" });
+  check(expOut.includes("--shadow-expressive:") && expOut.includes("--font-display:"), "design_tokens 支持 shadcn 完整栈与 tone=expressive");
+
+  // design_kit：3.0 内置产品套件匹配与切片
+  const kitHit = await run("design_kit", { query: "iOS 打卡记账手机 App", slice: true });
+  check(kitHit.includes("mobile-app") && kitHit.includes("<!doctype html>"), "design_kit 命中 mobile-app 并返回黄金切片");
+
+  // design_diversity：2 桶 3 资源 PASS + dataviz 不算桶 FAIL
+  const div2Buckets = await run("design_diversity", {
+    c1: "色#006FE6/Inter/桶minimal/refero",
+    c2: "色#1B365D/Source Serif 4/桶warmpaper/kami",
+    c3: "色#192029/JetBrains Mono/桶minimal/minimal-gallery",
+  });
+  check(div2Buckets.includes("✅ PASS"), "design_diversity: 2 桶 × 3 个不同来源资源 → PASS");
+  const divDatavizTrap = await run("design_diversity", {
+    c1: "色#006FE6/Inter/桶minimal/refero",
+    c2: "色#1F5AE0/IBM Plex Mono/桶dataviz/boardui",
+    c3: "色#192029/Space Grotesk/桶minimal/minimal-gallery",
+  });
+  check(divDatavizTrap.includes("❌ FAIL"), "design_diversity: dataviz 不算风格桶 → 仅 1 桶判定 FAIL");
 
 // ---- T8：design_diversity 的字体气质（「无衬线」「黑体」「sans」不能判成「衬线」）----
 /** 从 design_diversity 的表格里取 c1 行的「字体气质」列 */

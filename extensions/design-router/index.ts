@@ -30,6 +30,7 @@ import {
   runContrast,
   runDiversity,
   runHandoff,
+  runKit,
   runLookup,
   runQuality,
   runResearch,
@@ -150,20 +151,57 @@ export default function (pi: ExtensionAPI) {
     },
   });
 
-  // ---- design_tokens（环节 2：按桶取契约片段，assets 不进上下文） ----
+  // ---- design_tokens（环节 2：按桶取契约片段，支持 tailwind/shadcn 栈适配、品牌主色注入与 tone 语气扩展） ----
   pi.registerTool({
     name: "design_tokens",
     label: "Design Tokens",
     description:
-      "按风格桶取精简 token 契约（≤120 行）：签名一句 + 四要素（字体对/色派/留白档/标志手法）+ 变量表 + .ds-btn/.ds-card/.ds-field 三个可复制组件。assets/ 不进上下文——环节 2 定约束时用本工具取片段，禁止直接读 assets/tokens/*.css。字号/圆角/时长/曲线由封闭值域推导（`--domain` 可输出值域 JSON）。未知桶会报错并列出 5 个可选项。",
+      "按风格桶取精简 token 契约（≤120 行）：签名 + 四要素 + 变量表 + .ds-btn/.ds-card/.ds-field。支持 domain=true 输出封闭值域 JSON；支持 format=tailwind-v4|tailwind-v3|shadcn|css 直接导出主流前端栈变量（含字体/间距/圆角/阴影/focus-ring/z-* 与语义色），accent=#HEX 注入品牌主色并自动校验对比度，tone=balanced|expressive 切换克制基线或柔和表现力扩展。assets/ 不进上下文，禁止直接读 assets/tokens/*.css。",
     parameters: Type.Object({
-      bucket: Type.String({ description: `风格桶：${TOKEN_BUCKETS.join("/")}` }),
+      bucket: Type.Optional(Type.String({ description: `风格桶（domain=true 时可省）：${TOKEN_BUCKETS.join("/")}` })),
       parts: Type.Optional(
         Type.String({ description: "要取哪些组，逗号分隔：color,type,space,shape,motion,components（省略=全量）" }),
       ),
+      domain: Type.Optional(Type.Boolean({ description: "为 true 时输出封闭值域（字号/圆角/时长/曲线）JSON" })),
+      format: Type.Optional(Type.String({ description: "输出格式：contract（默认）| css | tailwind-v4 | tailwind-v3 | shadcn" })),
+      accent: Type.Optional(Type.String({ description: "可选品牌主色（如 #10B981），自动计算 --accent-fg 与 WCAG 对比度" })),
+      tone: Type.Optional(Type.String({ description: "表现力语气：balanced（默认，克制基线）| expressive（柔和低彩度阴影、微交互上浮提示与静态背景径向光晕）" })),
+      semantic: Type.Optional(Type.Boolean({ description: "为 true 时追加语义色（success/warning/danger/info/focus-ring/z-*）" })),
     }),
-    async execute(_toolCallId, params: { bucket: string; parts?: string }, _signal, _onUpdate, _ctx) {
-      return toToolResult(runTokens({ bucket: params.bucket, parts: params.parts }));
+    async execute(
+      _toolCallId,
+      params: { bucket?: string; parts?: string; domain?: boolean; format?: string; accent?: string; tone?: string; semantic?: boolean },
+      _signal,
+      _onUpdate,
+      _ctx,
+    ) {
+      return toToolResult(
+        runTokens({
+          bucket: params.bucket,
+          parts: params.parts,
+          domain: params.domain,
+          format: params.format,
+          accent: params.accent,
+          tone: params.tone,
+          semantic: params.semantic,
+        }),
+      );
+    },
+  });
+
+  // ---- design_kit（3.0 Vibe Coding：内置 6 套 HTML 与 App UI 套件匹配/切片） ----
+  pi.registerTool({
+    name: "design_kit",
+    label: "Design Kit",
+    description:
+      "查询或匹配内置 6 套 HTML 与 App 套件（mobile-app / desktop-app / interactive-html / launch-page / editorial-reader / metrics-tracker），含空间硬比例、强制状态清单、专属反模式禁令、≤200 行黄金结构切片与预渲染桌面/移动锚点截图。Vibe Coding 优先用内置套件直出源码，不必每次外网调研。",
+    parameters: Type.Object({
+      id: Type.Optional(Type.String({ description: "套件 ID：mobile-app / desktop-app / interactive-html / launch-page / editorial-reader / metrics-tracker" })),
+      query: Type.Optional(Type.String({ description: "需求描述关键词（如 'SaaS 工作台' / '数据监控看板'），用于自动匹配推荐套件" })),
+      slice: Type.Optional(Type.Boolean({ description: "为 true 时一并输出黄金结构切片源码（默认 false，先看契约与锚点图路径）" })),
+    }),
+    async execute(_toolCallId, params: { id?: string; query?: string; slice?: boolean }, _signal, _onUpdate, _ctx) {
+      return toToolResult(runKit({ id: params.id, query: params.query, slice: params.slice }));
     },
   });
 
@@ -202,10 +240,10 @@ export default function (pi: ExtensionAPI) {
     name: "design_handoff_check",
     label: "Design Handoff Check",
     description:
-      "交付物一致性机械核对（只读不改，HC-1~HC-9）：检查 designs/ 下的文书与参考原型是否自洽——① 引用路径是否可达（含裸文件名/包外引用）② 文书 vs 原型的色值/字号 clamp/字距/时长是否互斥 ③ 文书引用的对比度数字能否用其自身令牌复算 ④ 是否把本 Agent 的工具当 shell 命令用而未标归属/替代法 ⑤ 证据新鲜度：文书/取证是否早于原型最后改动 ⑥ 未定义令牌 ⑦ 验收自洽性：「`模式` → 0 处」抽出来实跑到视觉基准上 ⑧ 反向断言：要求为 0 的模式先在改前项目上跑 ⑨ 实现映射表：写了 §5 就必须有「元素 → 实现物」表且证据 `文件:行号` 可达。**何时跑：声明交付完成（转开发）之前；有 error 级就先修。**",
+      "交付物一致性机械核对（只读不改）：支持 designs/（HC-1~HC-9：引用路径、文书 vs 原型数值、对比度复算、工具归属、证据新鲜度、未定义令牌、验收自洽、实现映射表）以及 Vibe Coding 轻量契约 .design/SPEC.md（VS-1~VS-4：≤40 行与 4 小节、6 套件与桶名合法、引用磁盘路径真实存在、五态覆盖非空）。**何时跑：声明交付完成（转开发/收尾）之前；有 error 级就先修。**",
     parameters: Type.Object({
-      target: Type.String({ description: "designs 目录绝对路径（工作区根的 designs/）" }),
-      project: Type.Optional(Type.String({ description: "原项目目录（默认取 designs 的同级 project/），用于解析令牌与路径可达性" })),
+      target: Type.String({ description: "designs 或 .design 目录绝对路径（工作区根的 designs/ 或 .design/）" }),
+      project: Type.Optional(Type.String({ description: "原项目/工作区目录（designs/ 默认取同级 project/；.design/ 默认取上级目录），用于解析令牌与路径可达性" })),
     }),
     async execute(_toolCallId, params: { target: string; project?: string }, _signal, _onUpdate, _ctx) {
       return toToolResult(runHandoff({ target: params.target, project: params.project }));

@@ -251,6 +251,92 @@ const F13 = runHandoffChecks({ designsDir: designs, projectDir: project });
 check("HC-9 抓到证据不是「文件:行号」也不是 §N", hc9Of(F13).some((f) => f.rule === "mapping-evidence-format" && f.severity === "error"),
   JSON.stringify(hc9Of(F13).map((f) => f.message)));
 
+// ---- .design/SPEC.md 轻量核对（VS-1..VS-4）----
+const vibeRoot = mkdtempSync(join(tmpdir(), "vibe-spec-"));
+const dotDesign = join(vibeRoot, ".design");
+mkdirSync(dotDesign, { recursive: true });
+mkdirSync(join(vibeRoot, "src", "styles"), { recursive: true });
+mkdirSync(join(vibeRoot, "src", "components"), { recursive: true });
+writeFileSync(join(vibeRoot, "src", "styles", "tokens.css"), ":root { --accent: #006FE6; }\n");
+writeFileSync(join(vibeRoot, "src", "components", "ToolPanel.tsx"), "export function ToolPanel() { return null; }\n");
+writeFileSync(join(vibeRoot, "src", "components", "Skeleton.tsx"), "export function Skeleton() { return null; }\n");
+
+const validSpec = [
+  "# .design/SPEC.md — Token 对比度工具",
+  "",
+  "## 1. 产品核心流与视图清单",
+  "- **主视图**：`src/components/ToolPanel.tsx` · 首屏唯一主动作：`计算对比度`",
+  "- **二级视图**：无（单页聚焦）",
+  "- **核心流**：输入色值 → 实时计算 → 复制 CSS",
+  "",
+  "## 2. 选用套件与桶皮肤",
+  "- **套件**：`interactive-html`",
+  "- **桶皮肤**：`minimal`（`--accent: #006FE6`）",
+  "- **方向约束**：冷灰纸面 + 发丝线分界，无居中营销 Hero",
+  "",
+  "## 3. 样式 / Token 落盘路径",
+  "- **Token 文件**：`src/styles/tokens.css`（`design_tokens` 格式：`css`）",
+  "- **复用/新增组件**：`src/components/ToolPanel.tsx`",
+  "",
+  "## 4. 关键交互与五态覆盖位置",
+  "- **populated / empty / error**：`src/components/ToolPanel.tsx:ToolPanel`（empty 提示输入色值；error 保留原输入）",
+  "- **loading / focus-visible**：`src/components/Skeleton.tsx:Skeleton` / `src/styles/tokens.css`",
+];
+writeFileSync(join(dotDesign, "SPEC.md"), validSpec.join("\n") + "\n");
+const VS_OK = runHandoffChecks({ designsDir: dotDesign });
+check("VS 正例：合法 .design/SPEC.md 0 项问题", VS_OK.length === 0, JSON.stringify(VS_OK));
+
+// VS-1 反例：超过 40 行
+writeFileSync(join(dotDesign, "SPEC.md"), [...validSpec, ...Array(25).fill("- 冗余说明行")].join("\n"));
+const VS_LONG = runHandoffChecks({ designsDir: dotDesign });
+check("VS-1 抓到超过 40 行预算", VS_LONG.some((f) => f.gate === "VS-1" && f.rule === "spec-line-budget" && f.severity === "error"));
+
+// VS-1 反例：缺核心小节
+writeFileSync(join(dotDesign, "SPEC.md"), [
+  "# .design/SPEC.md — 缺小节",
+  "## 2. 选用套件与桶皮肤",
+  "- **套件**：`interactive-html`",
+  "- **桶皮肤**：`minimal`",
+  "## 3. 样式 / Token 落盘路径",
+  "- **Token 文件**：`src/styles/tokens.css`",
+  "## 4. 关键交互与五态覆盖位置",
+  "- **populated / empty / error**：`src/components/ToolPanel.tsx`",
+].join("\n"));
+const VS_SEC = runHandoffChecks({ designsDir: dotDesign });
+check("VS-1 抓到缺少核心小节", VS_SEC.some((f) => f.gate === "VS-1" && f.rule === "spec-sections-missing" && f.severity === "error"));
+
+// VS-2 反例：未知套件 ID & 未知风格桶名
+writeFileSync(
+  join(dotDesign, "SPEC.md"),
+  validSpec
+    .join("\n")
+    .replace("`interactive-html`", "`unknown-kit`")
+    .replace("`minimal`", "`neon-cyber`"),
+);
+const VS_KIT_BUCKET = runHandoffChecks({ designsDir: dotDesign });
+check("VS-2 抓到未知套件 ID", VS_KIT_BUCKET.some((f) => f.gate === "VS-2" && f.rule === "spec-invalid-kit" && f.severity === "error"));
+check("VS-2 抓到未知风格桶名", VS_KIT_BUCKET.some((f) => f.gate === "VS-2" && f.rule === "spec-invalid-bucket" && f.severity === "error"));
+
+// VS-3 反例：引用不存在路径
+writeFileSync(
+  join(dotDesign, "SPEC.md"),
+  validSpec.join("\n").replace("src/styles/tokens.css", "src/styles/missing-tokens.css"),
+);
+const VS_PATH = runHandoffChecks({ designsDir: dotDesign });
+check("VS-3 抓到不存在的工作区路径", VS_PATH.some((f) => f.gate === "VS-3" && f.rule === "spec-path-missing" && f.severity === "error"));
+
+// VS-4 反例：状态覆盖位置为空/占位符
+writeFileSync(
+  join(dotDesign, "SPEC.md"),
+  validSpec
+    .join("\n")
+    .replace("`src/components/ToolPanel.tsx:ToolPanel`（empty 提示输入色值；error 保留原输入）", "—")
+    .replace("`src/components/Skeleton.tsx:Skeleton` / `src/styles/tokens.css`", "<待补充>"),
+);
+const VS_STATE = runHandoffChecks({ designsDir: dotDesign });
+check("VS-4 抓到五态覆盖位置为空或占位符", VS_STATE.some((f) => f.gate === "VS-4" && f.rule === "spec-states-empty" && f.severity === "error"));
+
+rmSync(vibeRoot, { recursive: true, force: true });
 rmSync(root, { recursive: true, force: true });
 console.log(`\nℹ tests ${pass + fail}\nℹ pass ${pass}\nℹ fail ${fail}`);
 process.exit(fail === 0 ? 0 : 1);

@@ -25,12 +25,14 @@ import { analyzePng } from "./png.mjs";
 import { pageIdentity } from "../../../tools/lib/evidence.mjs";
 import { renderStaticFindings } from "../checks/render-static.mjs";
 import { verdictOf } from "../../../tools/lib/types.mjs";
+import { FONT_SIZES, RADIUS_PX, DURATIONS, EASINGS } from "../../../tools/lib/value-domain.mjs";
 
 export const MIN_COLORS = 8;
 export const REPORT_VERSION = "1.0";
 
 export const SIZES = Object.freeze({
   desktop: Object.freeze({ width: 1440, height: 900 }),
+  tablet: Object.freeze({ width: 1024, height: 768 }),
   mobile: Object.freeze({ width: 375, height: 812 }),
 });
 
@@ -45,6 +47,7 @@ export const RULES = Object.freeze([
   { gate: "RND-7", label: "首屏透明态" },
   { gate: "RND-8", label: "计算样式快照" },
   { gate: "RND-9", label: "页面身份（拦截页/迁移页）" },
+  { gate: "RND-10", label: "计算样式值域" },
 ]);
 
 const ICON = { error: "❌", warn: "⚠️", info: "ℹ️" };
@@ -64,6 +67,7 @@ export function parseArgs(argv = []) {
     out: null,
     json: false,
     minColors: MIN_COLORS,
+    waitMs: 0,
     allowSkip: false,
     help: false,
     selftest: false,
@@ -89,7 +93,7 @@ export function parseArgs(argv = []) {
       opts.selftest = true;
       continue;
     }
-    if (arg === "--size" || arg === "--out" || arg === "--min-colors") {
+    if (arg === "--size" || arg === "--out" || arg === "--min-colors" || arg === "--wait") {
       const value = argv[++i];
       if (value == null) throw new Error(`参数 ${arg} 缺少取值`);
       if (arg === "--size") {
@@ -101,6 +105,10 @@ export function parseArgs(argv = []) {
         opts.sizes = [...new Set(names)];
       } else if (arg === "--out") {
         opts.out = value;
+      } else if (arg === "--wait") {
+        const ms = Number(value);
+        if (!Number.isInteger(ms) || ms < 0) throw new Error(`--wait 需要一个非负整数毫秒值，收到 ${value}`);
+        opts.waitMs = ms;
       } else {
         const n = Number(value);
         if (!Number.isInteger(n) || n < 0) throw new Error(`--min-colors 需要一个非负整数，收到 ${value}`);
@@ -109,7 +117,7 @@ export function parseArgs(argv = []) {
       continue;
     }
     if (arg.startsWith("--")) {
-      throw new Error(`未知参数：${arg}（可用 --size / --out / --json / --min-colors / --allow-skip / --selftest / --help）`);
+      throw new Error(`未知参数：${arg}（可用 --size / --out / --json / --min-colors / --wait / --allow-skip / --selftest / --help）`);
     }
     positional.push(arg);
   }
@@ -307,7 +315,118 @@ export function checkPageIdentity(identity, { file = "-", size = "-" } = {}) {
   ];
 }
 
-/** 一张截图 + 一份快照 → 该视口的全部 finding（RND-2/4/5/6/7/8） */
+// ─────────────────────────── RND-10 · 计算样式值域抽检 ───────────────────────────
+const FONT_DOMAIN_OK = new Set(FONT_SIZES);
+const RADIUS_DOMAIN_OK = new Set(RADIUS_PX);
+const DURATION_DOMAIN_OK = new Set(DURATIONS);
+const normEase = (v) =>
+  String(v ?? "")
+    .replace(/\s+/g, "")
+    .replace(/\d*\.?\d+/g, (n) => String(Number(n)));
+const EASING_DOMAIN_OK = new Set(EASINGS.map(normEase));
+
+function splitTop(value) {
+  const out = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of String(value ?? "")) {
+    if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    if (ch === "," && depth === 0) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+function parseDurationMs(token) {
+  const m = String(token ?? "").trim().match(/^(\d*\.?\d+)(ms|s)$/i);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return m[2].toLowerCase() === "s" ? n * 1000 : n;
+}
+
+/**
+ * 纯函数：把浏览器采集的可见典型控件计算样式与封闭值域（value-domain.mjs）比对。
+ * 精准豁免：0px / 50% / 9999px / 超过半高的大胶囊圆角、0s/0ms 过渡、transition-property:none 不误报。
+ */
+export function checkComputedDomain(samples, { file = "-", size = "-" } = {}) {
+  const out = [];
+  for (const s of samples ?? []) {
+    const issues = new Set();
+    const sel = s.selector || s.tag || "(element)";
+
+    // 1. 字号
+    const fsRaw = String(s.fontSize ?? "").trim();
+    const fsMatch = fsRaw.match(/^(\d+(?:\.\d+)?)px$/i);
+    if (fsMatch) {
+      const px = round(Number(fsMatch[1]));
+      if (px > 0 && !FONT_DOMAIN_OK.has(px)) {
+        issues.add(`font-size ${fsRaw}`);
+      }
+    }
+
+    // 2. 圆角（0px / 50% / 9999px / 超过半高的大胶囊值豁免）
+    const brRaw = String(s.borderRadius ?? "").trim();
+    if (brRaw) {
+      const w = Number(s.width);
+      const h = Number(s.height);
+      const halfMin = w > 0 && h > 0 ? Math.min(w, h) / 2 : 0;
+      const tokens = brRaw
+        .split("/")
+        .flatMap((part) => part.trim().split(/\s+/))
+        .filter(Boolean);
+      for (const tok of tokens) {
+        if (tok === "0" || tok === "0px" || tok.endsWith("%")) continue;
+        const rm = tok.match(/^(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)px$/i);
+        if (!rm) continue;
+        const rpx = round(Number(rm[1]));
+        if (rpx <= 0 || rpx >= 9999) continue;
+        if (halfMin >= 10 && rpx >= halfMin - 0.5) continue;
+        if (!RADIUS_DOMAIN_OK.has(rpx)) {
+          issues.add(`border-radius ${brRaw}`);
+          break;
+        }
+      }
+    }
+
+    // 3. 非零过渡时长与缓动曲线（0s / 0ms / none 不报）
+    const prop = String(s.transitionProperty ?? "").trim().toLowerCase();
+    if (prop !== "none") {
+      const durs = splitTop(s.transitionDuration);
+      const timings = splitTop(s.transitionTimingFunction);
+      for (let i = 0; i < durs.length; i++) {
+        const ms = parseDurationMs(durs[i]);
+        if (ms === null || ms <= 0) continue;
+        const roundedMs = round(ms);
+        if (!DURATION_DOMAIN_OK.has(roundedMs)) {
+          issues.add(`transition-duration ${durs[i]} (${roundedMs}ms)`);
+        }
+        const tf = timings.length ? (timings[i] ?? timings[timings.length - 1]) : null;
+        if (tf && !EASING_DOMAIN_OK.has(normEase(tf))) {
+          issues.add(`transition-timing-function ${tf}`);
+        }
+      }
+    }
+
+    if (issues.size > 0) {
+      out.push({
+        gate: "RND-10",
+        rule: "render-computed-domain",
+        severity: "warn",
+        message: `${sel} → ${[...issues].join("；")}（越界计算样式，封闭值域见 tools/lib/value-domain.mjs）`,
+        location: `${file} @${size} ${sel}`,
+      });
+    }
+  }
+  return out;
+}
+
+/** 一张截图 + 一份快照 → 该视口的全部 finding（RND-2/4/5/6/7/8/10） */
 export function analyzeSnapshot(snapshot = {}, meta = {}) {
   const { width, file = "-", size = "-", colors, minColors = MIN_COLORS, shot } = meta;
   return [
@@ -317,6 +436,7 @@ export function analyzeSnapshot(snapshot = {}, meta = {}) {
     ...checkFirstScreen(snapshot.hidden, { innerHeight: snapshot.innerHeight, file, size }),
     ...checkScreenshot({ colors }, { minColors, file, size, shot }),
     ...checkComputedStyles(snapshot.styles, { file, size }),
+    ...checkComputedDomain(snapshot.domainSamples, { file, size }),
   ];
 }
 
@@ -519,6 +639,39 @@ const PAGE_SNAPSHOT = `(() => {
   sample(".btn", ".btn");
   sample(".card", ".card");
 
+  const domainSamples = [];
+  const seenDomainEls = new Set();
+  const seenDomainSig = new Set();
+  const domainSelectors = ["body", "h1", "h2", "h3", "p", "button", "a", "input", ".card", '[class*="rounded"]', '[class*="text-"]'];
+  for (const sel of domainSelectors) {
+    const els = Array.from(document.querySelectorAll(sel)).slice(0, 6);
+    for (const el of els) {
+      if (seenDomainEls.has(el)) continue;
+      seenDomainEls.add(el);
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      const label = selectorOf(el);
+      const sig = label + "|" + cs.fontSize + "|" + cs.borderRadius + "|" + cs.transitionDuration + "|" + cs.transitionTimingFunction;
+      if (seenDomainSig.has(sig)) continue;
+      seenDomainSig.add(sig);
+      domainSamples.push({
+        selector: label,
+        tag: el.tagName.toLowerCase(),
+        fontSize: cs.fontSize,
+        borderRadius: cs.borderRadius,
+        transitionDuration: cs.transitionDuration,
+        transitionTimingFunction: cs.transitionTimingFunction,
+        transitionProperty: cs.transitionProperty,
+        width: round(rect.width),
+        height: round(rect.height),
+      });
+      if (domainSamples.length >= 30) break;
+    }
+    if (domainSamples.length >= 30) break;
+  }
+
   const bodyText = String((document.body && document.body.innerText) || "");
   const hasCjk = /[\\u4e00-\\u9fff]/.test(bodyText);
   return {
@@ -529,6 +682,7 @@ const PAGE_SNAPSHOT = `(() => {
     hidden,
     fonts: { hasCjk, reference, stacks },
     styles,
+    domainSamples,
     title: String(document.title || ""),
     textHead: bodyText.slice(0, 240),
   };
@@ -537,13 +691,13 @@ const PAGE_SNAPSHOT = `(() => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** 等字体就绪再量宽度；rAF 在无头环境偶发不触发，这里用短睡眠代替（不阻塞判定） */
-async function settle(session) {
+async function settle(session, waitMs = 0) {
   try {
     await session.evaluate("document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true");
   } catch {
     /* 字体 API 缺失不影响后续判定 */
   }
-  await sleep(80);
+  await sleep(80 + Math.max(0, Number(waitMs) || 0));
 }
 
 // ─────────────────────────── 主流程 ───────────────────────────
@@ -589,7 +743,7 @@ export async function runRender(options = {}) {
         // 视口不对时继续采集：RND-6 会用渲染后的 innerWidth 判伪影，别在这里中断整次核对
       }
       await session.goto(url);
-      await settle(session);
+      await settle(session, options.waitMs);
       const snapshot = await session.evaluate(PAGE_SNAPSHOT);
       if (isUrl && sourceText == null) sourceText = await session.evaluate("document.documentElement.outerHTML");
 
@@ -672,13 +826,13 @@ export async function runRender(options = {}) {
 
 // ─────────────────────────── 输出 ───────────────────────────
 function printUsage() {
-  console.log("用法: node scripts/design-render.mjs <file|url> [--size desktop,mobile] [--out shots] [--json] [--min-colors 8]");
-  console.log("  --size desktop,mobile   跑哪些视口（默认 desktop,mobile；mobile=375×812）");
+  console.log("用法: node scripts/design-render.mjs <file|url> [--size desktop,tablet,mobile] [--out shots] [--json] [--min-colors 8]");
+  console.log("  --size desktop,mobile   跑哪些视口（默认 desktop,mobile；tablet=1024×768；mobile=375×812）");
   console.log("  --out <dir>             截图输出目录（默认 ~/.pi/design-evidence/<slug>/，不进 git）");
   console.log("  --json                  额外写 <out>/render.json（每张图带 innerWidth / 颜色数 / 元素清单；命中假页面时只写命中措辞与「无截图」）");
   console.log("  --min-colors <n>        RND-5 颜色数阈值（默认 8，判据是严格大于）");
   console.log("  --allow-skip            无浏览器时退出 0（默认 2）");
-  console.log("  --selftest              用 fixtures/ 的六个页面自检 RND-1..9（要浏览器）");
+  console.log("  --selftest              用 fixtures/ 的六个页面自检 RND-1..10（要浏览器）");
   console.log("规则: " + RULES.map((r) => `${r.gate} ${r.label}`).join(" · "));
   console.log("退出码: 0 无 error / 1 有 error / 2 跳过（SKIP: no browser (RND-0)）");
 }

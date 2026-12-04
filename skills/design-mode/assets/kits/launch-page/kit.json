@@ -1,0 +1,21 @@
+{
+  "id": "launch-page",
+  "name": "产品官网 / 转化落地页",
+  "summary": "克制顶部导航 + 高信噪比首屏（标题≤15词+单一主CTA+真实产品视图锚点）+ 对比表，适合新产品发布与官网首页。",
+  "triggers": ["landing", "落地页", "官网", "首页", "营销", "发布页", "launch", "showcase", "介绍页"],
+  "defaultBucket": "editorial",
+  "compatibleBuckets": ["editorial", "minimal", "darktech"],
+  "density": "relaxed",
+  "layout": {
+    "sectionGap": "7rem",
+    "maxContentWidth": "1216px",
+    "heroWordLimit": "≤25 words"
+  },
+  "requiredStates": ["populated", "focus-visible"],
+  "antiPatterns": [
+    "禁止首屏文案超过 25 词（gate 56）或堆砌双排 CTA + 虚构用户数据徽章",
+    "禁止用大色块渐变冒充产品视觉，首屏必须有具体结构/UI 视图或数据对比",
+    "禁止使用通用三栏等高渐变阴影特性卡片模板"
+  ],
+  "sourceBasis": ["orange-line-illustration", "refero-design"]
+}

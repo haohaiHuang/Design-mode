@@ -1,0 +1,364 @@
+{
+  "tool": "design-render",
+  "version": "1.0",
+  "target": "skills/design-mode/assets/kits/launch-page/slice.html",
+  "file": "skills/design-mode/assets/kits/launch-page/slice.html",
+  "generatedAt": "2026-12-03T15:05:04.663Z",
+  "minColors": 8,
+  "sizes": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "shot": "/Users/huanghaohai/Desktop/Design-mode/skills/design-mode/assets/kits/launch-page/desktop.png",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "colors": 1906,
+      "minColors": 8,
+      "elements": {
+        "checked": 84,
+        "overflow": [],
+        "hidden": []
+      },
+      "styles": [
+        {
+          "selector": "body",
+          "found": "body",
+          "fontSize": "15px",
+          "lineHeight": "24.75px",
+          "color": "rgb(23, 19, 13)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 1440,
+          "height": 888.28
+        },
+        {
+          "selector": "h1",
+          "found": "h1",
+          "fontSize": "38px",
+          "lineHeight": "43.7px",
+          "color": "rgb(23, 19, 13)",
+          "fontFamily": "\"Playfair Display\", \"Source Han Serif SC\", \"Songti SC\", Georgia, serif",
+          "borderRadius": "0px",
+          "width": 474.72,
+          "height": 87.38
+        },
+        {
+          "selector": ".btn",
+          "found": ".btn",
+          "fontSize": "14px",
+          "lineHeight": "23.1px",
+          "color": "rgb(255, 248, 242)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "4px",
+          "width": 129.38,
+          "height": 49.09
+        }
+      ],
+      "fonts": {
+        "hasCjk": true,
+        "reference": {
+          "cjk": 40,
+          "latin": 26.28
+        },
+        "stacks": [
+          {
+            "source": "body",
+            "families": [
+              {
+                "family": "Inter",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          },
+          {
+            "source": "h1",
+            "families": [
+              {
+                "family": "Playfair Display",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Serif SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Songti SC",
+                "cjk": 40,
+                "latin": 27.17,
+                "check": true
+              },
+              {
+                "family": "Georgia",
+                "cjk": 40,
+                "latin": 26.84,
+                "check": true
+              },
+              {
+                "family": "serif",
+                "cjk": 40,
+                "latin": 27.17,
+                "check": true
+              }
+            ]
+          }
+        ]
+      },
+      "findings": [
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 15px / line-height 24.75px / color rgb(23, 19, 13) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 1440×888.28",
+          "location": "skills/design-mode/assets/kits/launch-page/slice.html @desktop body"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 38px / line-height 43.7px / color rgb(23, 19, 13) / font-family \"Playfair Display\", \"Source Han Serif SC\", \"Songti SC\", Georgia, serif / radius 0px / 474.72×87.38",
+          "location": "skills/design-mode/assets/kits/launch-page/slice.html @desktop h1"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 14px / line-height 23.1px / color rgb(255, 248, 242) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 4px / 129.38×49.09",
+          "location": "skills/design-mode/assets/kits/launch-page/slice.html @desktop .btn"
+        }
+      ]
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "shot": "/Users/huanghaohai/Desktop/Design-mode/skills/design-mode/assets/kits/launch-page/mobile.png",
+      "innerWidth": 375,
+      "innerHeight": 812,
+      "colors": 1533,
+      "minColors": 8,
+      "elements": {
+        "checked": 84,
+        "overflow": [],
+        "hidden": []
+      },
+      "styles": [
+        {
+          "selector": "body",
+          "found": "body",
+          "fontSize": "15px",
+          "lineHeight": "24.75px",
+          "color": "rgb(23, 19, 13)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 375,
+          "height": 1357.39
+        },
+        {
+          "selector": "h1",
+          "found": "h1",
+          "fontSize": "28px",
+          "lineHeight": "32.2px",
+          "color": "rgb(23, 19, 13)",
+          "fontFamily": "\"Playfair Display\", \"Source Han Serif SC\", \"Songti SC\", Georgia, serif",
+          "borderRadius": "0px",
+          "width": 327,
+          "height": 64.38
+        },
+        {
+          "selector": ".btn",
+          "found": ".btn",
+          "fontSize": "14px",
+          "lineHeight": "23.1px",
+          "color": "rgb(255, 248, 242)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "4px",
+          "width": 129.38,
+          "height": 49.09
+        }
+      ],
+      "fonts": {
+        "hasCjk": true,
+        "reference": {
+          "cjk": 40,
+          "latin": 26.28
+        },
+        "stacks": [
+          {
+            "source": "body",
+            "families": [
+              {
+                "family": "Inter",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          },
+          {
+            "source": "h1",
+            "families": [
+              {
+                "family": "Playfair Display",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Serif SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Songti SC",
+                "cjk": 40,
+                "latin": 27.17,
+                "check": true
+              },
+              {
+                "family": "Georgia",
+                "cjk": 40,
+                "latin": 26.84,
+                "check": true
+              },
+              {
+                "family": "serif",
+                "cjk": 40,
+                "latin": 27.17,
+                "check": true
+              }
+            ]
+          }
+        ]
+      },
+      "findings": [
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 15px / line-height 24.75px / color rgb(23, 19, 13) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 375×1357.39",
+          "location": "skills/design-mode/assets/kits/launch-page/slice.html @mobile body"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 28px / line-height 32.2px / color rgb(23, 19, 13) / font-family \"Playfair Display\", \"Source Han Serif SC\", \"Songti SC\", Georgia, serif / radius 0px / 327×64.38",
+          "location": "skills/design-mode/assets/kits/launch-page/slice.html @mobile h1"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 14px / line-height 23.1px / color rgb(255, 248, 242) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 4px / 129.38×49.09",
+          "location": "skills/design-mode/assets/kits/launch-page/slice.html @mobile .btn"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 15px / line-height 24.75px / color rgb(23, 19, 13) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 1440×888.28",
+      "location": "skills/design-mode/assets/kits/launch-page/slice.html @desktop body"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 38px / line-height 43.7px / color rgb(23, 19, 13) / font-family \"Playfair Display\", \"Source Han Serif SC\", \"Songti SC\", Georgia, serif / radius 0px / 474.72×87.38",
+      "location": "skills/design-mode/assets/kits/launch-page/slice.html @desktop h1"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 14px / line-height 23.1px / color rgb(255, 248, 242) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 4px / 129.38×49.09",
+      "location": "skills/design-mode/assets/kits/launch-page/slice.html @desktop .btn"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 15px / line-height 24.75px / color rgb(23, 19, 13) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 375×1357.39",
+      "location": "skills/design-mode/assets/kits/launch-page/slice.html @mobile body"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 28px / line-height 32.2px / color rgb(23, 19, 13) / font-family \"Playfair Display\", \"Source Han Serif SC\", \"Songti SC\", Georgia, serif / radius 0px / 327×64.38",
+      "location": "skills/design-mode/assets/kits/launch-page/slice.html @mobile h1"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 14px / line-height 23.1px / color rgb(255, 248, 242) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 4px / 129.38×49.09",
+      "location": "skills/design-mode/assets/kits/launch-page/slice.html @mobile .btn"
+    }
+  ],
+  "bySeverity": {
+    "error": 0,
+    "warn": 0,
+    "info": 6
+  },
+  "verdict": "PASS — 仅 🔵 info，只记不拦",
+  "hygiene": {
+    "pid": 13680,
+    "pidGone": true,
+    "portFree": true,
+    "leftovers": [],
+    "reason": "close"
+  },
+  "identity": null
+}

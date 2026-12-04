@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { parseColor, relativeLuminance, wcagContrast } from "./contrast.mjs";
 import { applyDerivation, domainJson } from "./value-domain.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -30,6 +31,12 @@ export const BUCKETS = ["minimal", "darktech", "editorial", "warmpaper", "datavi
 
 /** 取用分组（SPEC §6.2 的 color/type/space/components + shape/motion 两个补齐组） */
 export const PARTS = ["color", "type", "space", "shape", "motion", "components"];
+
+/** 输出格式：contract（默认 37 变量 + .ds-*）/ css / tailwind-v4 / tailwind-v3 / shadcn */
+export const FORMATS = ["contract", "css", "tailwind-v4", "tailwind-v3", "shadcn"];
+
+/** 表现力语气：balanced（默认克制基线）| expressive（playful/atmospheric 合法边界内的柔和低彩度扩展） */
+export const TONES = ["balanced", "expressive"];
 
 /** 37 个必填变量：33 契约必填（SPEC §6.1）+ 4 个留白档落地变量（O1 §3.3） */
 export const REQUIRED_VARS = [
@@ -57,12 +64,12 @@ const GROUPS = {
   motion: ["--dur-fast", "--dur-base", "--ease-out"],
 };
 
-/** 桶契约目录：环境变量优先，其次运行时技能副本，最后仓库内相对路径（开发态） */
+/** 桶契约目录：环境变量优先，其次本仓相对路径（开发态/独立分发），最后运行时全局安装副本 */
 export function findAssetsDir() {
   const candidates = [
     process.env.DESIGN_ASSETS_DIR,
-    join(homedir(), ".agents/skills/design-mode/assets"),
     join(HERE, "../../skills/design-mode/assets"),
+    join(homedir(), ".agents/skills/design-mode/assets"),
     join(homedir(), ".pi/agent/skills/design-mode/assets"),
   ].filter(Boolean);
   for (const dir of candidates) {
@@ -146,15 +153,285 @@ function renderComponents(components) {
     .join("\n\n");
 }
 
+/** 为前端产品补全语义色、焦点环、遮罩与层级变量（自动适配亮/暗底） */
+export function semanticTokensFor(vars) {
+  const bg = parseColor(vars.get("--bg") ?? "");
+  const isDark = bg ? relativeLuminance(bg) < 0.35 : false;
+  const accent = parseColor(vars.get("--accent") ?? "") ?? { r: 0, g: 111, b: 230 };
+  const focusRing = `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${isDark ? 0.45 : 0.32})`;
+  const accentSubtle = `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${isDark ? 0.16 : 0.1})`;
+
+  const entries = isDark
+    ? [
+        ["--accent-subtle", accentSubtle],
+        ["--success", "#22C55E"],
+        ["--success-subtle", "rgba(34, 197, 94, 0.14)"],
+        ["--success-fg", "#86EFAC"],
+        ["--warning", "#F59E0B"],
+        ["--warning-subtle", "rgba(245, 158, 11, 0.14)"],
+        ["--warning-fg", "#FCD34D"],
+        ["--danger", "#EF4444"],
+        ["--danger-subtle", "rgba(239, 68, 68, 0.14)"],
+        ["--danger-fg", "#FCA5A5"],
+        ["--info", "#38BDF8"],
+        ["--info-subtle", "rgba(56, 189, 248, 0.14)"],
+        ["--info-fg", "#7DD3FC"],
+        ["--focus-ring", focusRing],
+        ["--scrim", "rgba(0, 0, 0, 0.64)"],
+      ]
+    : [
+        ["--accent-subtle", accentSubtle],
+        ["--success", "#15803D"],
+        ["--success-subtle", "#DCFCE7"],
+        ["--success-fg", "#14532D"],
+        ["--warning", "#B45309"],
+        ["--warning-subtle", "#FEF3C7"],
+        ["--warning-fg", "#78350F"],
+        ["--danger", "#B91C1C"],
+        ["--danger-subtle", "#FEE2E2"],
+        ["--danger-fg", "#7F1D1D"],
+        ["--info", "#0369A1"],
+        ["--info-subtle", "#E0F2FE"],
+        ["--info-fg", "#0C4A6E"],
+        ["--focus-ring", focusRing],
+        ["--scrim", "rgba(15, 23, 42, 0.45)"],
+      ];
+
+  return [
+    ...entries,
+    ["--z-sticky", "20"],
+    ["--z-drawer", "40"],
+    ["--z-modal", "50"],
+    ["--z-toast", "60"],
+  ];
+}
+
 /**
- * 取一个桶的精简契约（≤120 行）。
+ * 表现力语气扩展（依据 references/genre-exemptions.md 中 playful / atmospheric 合法边界）：
+ *   · --shadow-expressive: 低彩度柔和投影（亮底 ≤0.16 / 暗底 ≤0.24）
+ *   · --bg-bloom: 受控背景径向光晕（静态、仅用于背景，严禁用于文字渐变或玻璃拟态）
+ *   · --hover-lift: 微交互上浮位移提示（配合封闭值域 --dur-fast / --ease-out）
+ */
+export function expressiveTokensFor(vars) {
+  const bg = parseColor(vars.get("--bg") ?? "");
+  const isDark = bg ? relativeLuminance(bg) < 0.35 : false;
+  const accent = parseColor(vars.get("--accent") ?? "") ?? { r: 0, g: 111, b: 230 };
+  const shadowAlpha = isDark ? 0.24 : 0.16;
+  const bloomAlpha = isDark ? 0.14 : 0.08;
+  const durFast = vars.get("--dur-fast") ?? "120ms";
+  const easeOut = vars.get("--ease-out") ?? "cubic-bezier(0.16, 1, 0.3, 1)";
+
+  return {
+    entries: [
+      ["--shadow-expressive", `0 8px 24px -10px rgba(${accent.r}, ${accent.g}, ${accent.b}, ${shadowAlpha})`],
+      ["--bg-bloom", `radial-gradient(60% 45% at 50% 0%, rgba(${accent.r}, ${accent.g}, ${accent.b}, ${bloomAlpha}), transparent 70%)`],
+      ["--hover-lift", "translateY(-2px)"],
+    ],
+    note: `表现力边界（expressive · playful/atmospheric）：悬停微交互用 transform: var(--hover-lift) + transition: transform ${durFast} ${easeOut}（封闭值域）；--bg-bloom 仅用于静态背景，严禁用于文字渐变或玻璃拟态。`,
+  };
+}
+
+/** 注入品牌主色并自动推算安全前景色与 WCAG 对比度 */
+export function applyBrandAccent(vars, accentInput) {
+  const rgb = parseColor(String(accentInput ?? "").trim());
+  if (!rgb) {
+    throw new Error(`非法品牌色值：${accentInput}（支持 #RGB / #RRGGBB / rgb() / hsl() / oklch()）`);
+  }
+  const toHex = ({ r, g, b }) =>
+    "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+  const hex = toHex(rgb);
+  const white = { r: 255, g: 255, b: 255 };
+  const black = { r: 10, g: 10, b: 11 };
+  const cw = wcagContrast(white, rgb);
+  const cb = wcagContrast(black, rgb);
+  const accentFg = cw >= cb ? "#FFFFFF" : "#0A0A0B";
+  const fgRatio = Math.max(cw, cb);
+
+  vars.set("--accent", hex);
+  vars.set("--accent-fg", accentFg);
+
+  const bgRgb = parseColor(vars.get("--bg") ?? "");
+  const bgRatio = bgRgb ? wcagContrast(rgb, bgRgb) : null;
+  const warnings = [];
+  if (bgRatio !== null && bgRatio < 3) {
+    warnings.push(`accent/bg 对比度 ${bgRatio.toFixed(2)} < 3.0（用作边框/图标/按钮底可能偏弱）`);
+  }
+  if (fgRatio < 4.5) {
+    warnings.push(`accent-fg/accent 对比度 ${fgRatio.toFixed(2)} < 4.5（建议微调明度）`);
+  }
+  return { hex, accentFg, fgRatio, bgRatio, warnings };
+}
+
+function renderAdapterOutput(name, contract, semanticEntries, format, accentInfo, tone = "balanced", expressiveInfo = null) {
+  const v = contract.vars;
+  const expEntries = tone === "expressive" && expressiveInfo ? expressiveInfo.entries : [];
+  const expMap = Object.fromEntries(expEntries);
+  const allEntries = [...v.entries(), ...semanticEntries, ...expEntries];
+  const toneTag = tone === "expressive" ? " · tone: expressive" : "";
+  const headerNote = `/* design-mode · bucket: ${name} · format: ${format}${toneTag}${accentInfo ? ` · accent: ${accentInfo.hex}` : ""} */`;
+  const lines = [`## design_tokens · ${name}（format: ${format}${toneTag}）`, ""];
+  if (accentInfo) {
+    const bgStr = accentInfo.bgRatio != null ? ` · accent/bg ${accentInfo.bgRatio.toFixed(2)}:1` : "";
+    lines.push(`品牌主色注入: ${accentInfo.hex}（自动配 --accent-fg ${accentInfo.accentFg} · 对比度 ${accentInfo.fgRatio.toFixed(2)}:1${bgStr}）`);
+    for (const w of accentInfo.warnings) lines.push(`⚠️ ${w}`);
+    lines.push("");
+  }
+  if (tone === "expressive" && expressiveInfo) {
+    lines.push(expressiveInfo.note, "");
+  }
+
+  if (format === "css") {
+    lines.push("```css", headerNote, ":root {");
+    for (const [k, val] of allEntries) {
+      if (k.startsWith("--pick-")) continue;
+      lines.push(`  ${k}: ${val};`);
+    }
+    lines.push("}", "```");
+    return lines.join("\n");
+  }
+
+  if (format === "tailwind-v4") {
+    const sem = Object.fromEntries(semanticEntries);
+    lines.push("```css", headerNote, "@theme {");
+    for (const k of ["--bg", "--surface", "--surface-2", "--border", "--fg", "--muted", "--accent", "--accent-fg"]) {
+      lines.push(`  --color-${k.slice(2)}: ${v.get(k)};`);
+    }
+    for (const [k, val] of semanticEntries) {
+      if (k.startsWith("--z-") || k === "--focus-ring") continue;
+      lines.push(`  --color-${k.slice(2)}: ${val};`);
+    }
+    lines.push(`  --font-display: ${v.get("--font-display")};`);
+    lines.push(`  --font-sans: ${v.get("--font-body")};`);
+    lines.push(`  --font-mono: ${v.get("--font-mono")};`);
+    for (let i = 1; i <= 6; i++) lines.push(`  --text-step-${i}: ${v.get(`--step-${i}`)};`);
+    lines.push(`  --spacing-section: ${v.get("--section-gap")};`);
+    lines.push(`  --spacing-gutter: ${v.get("--page-gutter")};`);
+    lines.push(`  --container-page: ${v.get("--page-max")};`);
+    lines.push(`  --container-measure: ${v.get("--measure")};`);
+    for (const r of ["sm", "md", "lg"]) lines.push(`  --radius-${r}: ${v.get(`--radius-${r}`)};`);
+    lines.push(`  --shadow-1: ${v.get("--shadow-1")};`);
+    lines.push(`  --shadow-2: ${v.get("--shadow-2")};`);
+    if (expMap["--shadow-expressive"]) lines.push(`  --shadow-expressive: ${expMap["--shadow-expressive"]};`);
+    lines.push(`  --ease-out: ${v.get("--ease-out")};`);
+    lines.push(`  --default-transition-duration: ${v.get("--dur-fast")};`);
+    lines.push(`  --duration-base: ${v.get("--dur-base")};`);
+    lines.push("}", "");
+    lines.push(":root {");
+    lines.push(`  --focus-ring: ${sem["--focus-ring"]};`);
+    lines.push(`  --z-sticky: ${sem["--z-sticky"]};`);
+    lines.push(`  --z-drawer: ${sem["--z-drawer"]};`);
+    lines.push(`  --z-modal: ${sem["--z-modal"]};`);
+    lines.push(`  --z-toast: ${sem["--z-toast"]};`);
+    if (expMap["--bg-bloom"]) lines.push(`  --bg-bloom: ${expMap["--bg-bloom"]};`);
+    if (expMap["--hover-lift"]) lines.push(`  --hover-lift: ${expMap["--hover-lift"]};`);
+    lines.push("}", "```");
+    return lines.join("\n");
+  }
+
+  if (format === "tailwind-v3") {
+    const config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: v.get("--bg"),
+            surface: v.get("--surface"),
+            "surface-2": v.get("--surface-2"),
+            border: v.get("--border"),
+            fg: v.get("--fg"),
+            muted: v.get("--muted"),
+            accent: { DEFAULT: v.get("--accent"), foreground: v.get("--accent-fg") },
+            ...Object.fromEntries(
+              semanticEntries
+                .filter(([k]) => !k.startsWith("--z-") && k !== "--focus-ring" && k !== "--scrim")
+                .map(([k, val]) => [k.slice(2), val]),
+            ),
+          },
+          fontFamily: {
+            display: v.get("--font-display").split(",").map((s) => s.trim().replace(/^"|"$/g, "")),
+            sans: v.get("--font-body").split(",").map((s) => s.trim().replace(/^"|"$/g, "")),
+            mono: v.get("--font-mono").split(",").map((s) => s.trim().replace(/^"|"$/g, "")),
+          },
+          fontSize: Object.fromEntries([...Array(6)].map((_, i) => [`step-${i + 1}`, v.get(`--step-${i + 1}`)])),
+          borderRadius: { sm: v.get("--radius-sm"), md: v.get("--radius-md"), lg: v.get("--radius-lg") },
+          transitionDuration: { fast: v.get("--dur-fast"), base: v.get("--dur-base") },
+          transitionTimingFunction: { "ds-out": v.get("--ease-out") },
+          ...(tone === "expressive" && expressiveInfo
+            ? {
+                boxShadow: { expressive: expMap["--shadow-expressive"] },
+                backgroundImage: { bloom: expMap["--bg-bloom"] },
+                translate: { "hover-lift": "-2px" },
+              }
+            : {}),
+        },
+      },
+    };
+    lines.push("```js", headerNote, `export default ${JSON.stringify(config, null, 2)};`, "```");
+    if (tone === "expressive" && expEntries.length) {
+      lines.push("", "```css", ":root {");
+      for (const [k, val] of expEntries) lines.push(`  ${k}: ${val};`);
+      lines.push("}", "```");
+    }
+    return lines.join("\n");
+  }
+
+  // shadcn
+  const sem = Object.fromEntries(semanticEntries);
+  lines.push("```css", headerNote, ":root {");
+  lines.push(`  --background: ${v.get("--bg")};`);
+  lines.push(`  --foreground: ${v.get("--fg")};`);
+  lines.push(`  --card: ${v.get("--surface")};`);
+  lines.push(`  --card-foreground: ${v.get("--fg")};`);
+  lines.push(`  --popover: ${v.get("--surface-2")};`);
+  lines.push(`  --popover-foreground: ${v.get("--fg")};`);
+  lines.push(`  --primary: ${v.get("--accent")};`);
+  lines.push(`  --primary-foreground: ${v.get("--accent-fg")};`);
+  lines.push(`  --secondary: ${v.get("--surface-2")};`);
+  lines.push(`  --secondary-foreground: ${v.get("--fg")};`);
+  lines.push(`  --muted: ${v.get("--surface")};`);
+  lines.push(`  --muted-foreground: ${v.get("--muted")};`);
+  lines.push(`  --accent: ${sem["--accent-subtle"]};`);
+  lines.push(`  --accent-foreground: ${v.get("--fg")};`);
+  lines.push(`  --destructive: ${sem["--danger"]};`);
+  lines.push(`  --destructive-foreground: #FFFFFF;`);
+  lines.push(`  --border: ${v.get("--border")};`);
+  lines.push(`  --input: ${v.get("--border")};`);
+  lines.push(`  --ring: ${v.get("--accent")};`);
+  lines.push(`  --radius: ${v.get("--radius-md")};`);
+  lines.push(`  --font-display: ${v.get("--font-display")};`);
+  lines.push(`  --font-sans: ${v.get("--font-body")};`);
+  lines.push(`  --font-mono: ${v.get("--font-mono")};`);
+  lines.push(`  --radius-sm: ${v.get("--radius-sm")};`);
+  lines.push(`  --radius-md: ${v.get("--radius-md")};`);
+  lines.push(`  --radius-lg: ${v.get("--radius-lg")};`);
+  lines.push(`  --focus-ring: ${sem["--focus-ring"]};`);
+  lines.push(`  --z-sticky: ${sem["--z-sticky"]};`);
+  lines.push(`  --z-drawer: ${sem["--z-drawer"]};`);
+  lines.push(`  --z-modal: ${sem["--z-modal"]};`);
+  lines.push(`  --z-toast: ${sem["--z-toast"]};`);
+  for (const [k, val] of expEntries) lines.push(`  ${k}: ${val};`);
+  lines.push("}", "```");
+  return lines.join("\n");
+}
+
+/**
+ * 取一个桶的精简契约（默认 ≤120 行）。
  * @param {string} bucket 桶名（大小写不敏感）
- * @param {{parts?: string[]}} [opts] 选定分组；省略 = 全量
+ * @param {{parts?: string[], format?: string, accent?: string, semantic?: boolean, tone?: string}} [opts]
  */
 export function renderDesignTokens(bucket, opts = {}) {
   const name = String(bucket ?? "").trim().toLowerCase();
   if (!BUCKETS.includes(name)) {
     throw new Error(`未知桶：${bucket}。可选 ${BUCKETS.length} 个：${BUCKETS.join(", ")}（用 design_tokens <bucket> 取契约）`);
+  }
+
+  const format = String(opts.format ?? "contract").trim().toLowerCase();
+  if (!FORMATS.includes(format)) {
+    throw new Error(`未知格式：${opts.format}。可选：${FORMATS.join(", ")}`);
+  }
+
+  const tone = String(opts.tone ?? "balanced").trim().toLowerCase();
+  if (!TONES.includes(tone)) {
+    throw new Error(`未知语气：${opts.tone}。可选：${TONES.join(", ")}`);
   }
 
   const parts = opts.parts === undefined ? [...PARTS] : opts.parts;
@@ -172,6 +449,14 @@ export function renderDesignTokens(bucket, opts = {}) {
     throw new Error(`桶 ${name} 的契约文件不存在：${file}（先补 assets/tokens/${name}.css）`);
   }
   const contract = parseTokensCss(readFileSync(file, "utf8"));
+  const accentInfo = opts.accent ? applyBrandAccent(contract.vars, opts.accent) : null;
+  const semanticEntries = opts.semantic || format !== "contract" ? semanticTokensFor(contract.vars) : [];
+  const expressiveInfo = tone === "expressive" ? expressiveTokensFor(contract.vars) : null;
+
+  if (format !== "contract") {
+    return renderAdapterOutput(name, contract, semanticEntries, format, accentInfo, tone, expressiveInfo);
+  }
+
   const signature = loadSignature(assetsDir);
   const meta = signature?.buckets?.[name];
   const tierNote = signature?.tierNotes?.[meta?.whitespace?.tier] ?? "";
@@ -180,15 +465,22 @@ export function renderDesignTokens(bucket, opts = {}) {
   lines.push(`## design_tokens · ${name}（${bucketLabel(name)}）`, "");
   lines.push(`签名  ${contract.signature ?? "（头注释缺 signature）"}`);
   lines.push(`来源  ${contract.source.join(", ") || "（头注释缺 source）"}`, "");
+  if (accentInfo) {
+    const bgStr = accentInfo.bgRatio != null ? ` · accent/bg ${accentInfo.bgRatio.toFixed(2)}:1` : "";
+    lines.push(`品牌主色  ${accentInfo.hex}（--accent-fg ${accentInfo.accentFg} · ${accentInfo.fgRatio.toFixed(2)}:1${bgStr}）`);
+    for (const w of accentInfo.warnings) lines.push(`⚠️ ${w}`);
+    lines.push("");
+  }
 
   lines.push("四要素");
   if (meta) {
     const fp = meta.fontPair;
     const pal = meta.palette;
     const ws = meta.whitespace;
+    const accentShow = accentInfo ? accentInfo.hex : pal.accent;
     lines.push(`· 字体对: display "${fp.display}" / body "${fp.body}" / mono "${fp.mono}"`);
     const area = pal.accentArea ? `（面积 ${pal.accentArea}）` : "";
-    lines.push(`· 色派: ${pal.mode} · paper ${pal.paper} · ink ${pal.ink} · accent ${pal.accent}${area} · ${pal.note}`);
+    lines.push(`· 色派: ${pal.mode} · paper ${pal.paper} · ink ${pal.ink} · accent ${accentShow}${area} · ${pal.note}`);
     lines.push(
       `· 留白档: ${ws.tier} 档${tierNote ? `（${tierNote}）` : ""} · section-gap ${ws.sectionGap} · gutter ${ws.gutter} · 版心 ${ws.pageMax} · 行长 ${ws.measure}`.replace("） · ", "）· "),
     );
@@ -207,7 +499,7 @@ export function renderDesignTokens(bucket, opts = {}) {
   }
 
   if (selected.length) {
-    lines.push(`:root 变量（${selected.length} 个）`, "");
+    lines.push(`:root 变量（${selected.length + semanticEntries.length} 个）`, "");
     let lastPart = null;
     for (const part of PARTS) {
       if (part === "components" || !parts.includes(part)) continue;
@@ -217,12 +509,20 @@ export function renderDesignTokens(bucket, opts = {}) {
       lastPart = part;
       for (const v of rows) lines.push(`${v}: ${contract.vars.get(v)};`);
     }
+    if (semanticEntries.length) {
+      lines.push("", "/* 语义与层级变量 */");
+      for (const [k, val] of semanticEntries) lines.push(`${k}: ${val};`);
+    }
     lines.push("");
   }
 
   if (parts.includes("components")) {
     lines.push("组件（只引用上方变量，复制即用）", "");
     lines.push(renderComponents(contract.components));
+  }
+
+  if (expressiveInfo) {
+    lines.push("", expressiveInfo.note);
   }
 
   while (lines.length && lines[lines.length - 1] === "") lines.pop();

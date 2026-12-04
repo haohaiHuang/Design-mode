@@ -1,0 +1,352 @@
+{
+  "tool": "design-render",
+  "version": "1.0",
+  "target": "skills/design-mode/assets/kits/desktop-app/slice.html",
+  "file": "skills/design-mode/assets/kits/desktop-app/slice.html",
+  "generatedAt": "2026-12-03T14:51:25.870Z",
+  "minColors": 8,
+  "sizes": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "shot": "/Users/huanghaohai/Desktop/Design-mode/skills/design-mode/assets/kits/desktop-app/desktop.png",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "colors": 1597,
+      "minColors": 8,
+      "elements": {
+        "checked": 79,
+        "overflow": [],
+        "hidden": []
+      },
+      "styles": [
+        {
+          "selector": "body",
+          "found": "body",
+          "fontSize": "13.5px",
+          "lineHeight": "20.25px",
+          "color": "rgb(237, 237, 239)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "selector": "h1",
+          "found": "h1",
+          "fontSize": "14.5px",
+          "lineHeight": "21.75px",
+          "color": "rgb(237, 237, 239)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 147.42,
+          "height": 21.75
+        },
+        {
+          "selector": ".btn",
+          "found": ".btn",
+          "fontSize": "12.5px",
+          "lineHeight": "normal",
+          "color": "rgb(237, 237, 239)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "6px",
+          "width": 120.42,
+          "height": 35
+        }
+      ],
+      "fonts": {
+        "hasCjk": true,
+        "reference": {
+          "cjk": 40,
+          "latin": 26.28
+        },
+        "stacks": [
+          {
+            "source": "body",
+            "families": [
+              {
+                "family": "Inter",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          },
+          {
+            "source": "h1",
+            "families": [
+              {
+                "family": "Inter",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          }
+        ]
+      },
+      "findings": [
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 13.5px / line-height 20.25px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 1440×900",
+          "location": "skills/design-mode/assets/kits/desktop-app/slice.html @desktop body"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 14.5px / line-height 21.75px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 147.42×21.75",
+          "location": "skills/design-mode/assets/kits/desktop-app/slice.html @desktop h1"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 12.5px / line-height normal / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 120.42×35",
+          "location": "skills/design-mode/assets/kits/desktop-app/slice.html @desktop .btn"
+        }
+      ]
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "shot": "/Users/huanghaohai/Desktop/Design-mode/skills/design-mode/assets/kits/desktop-app/mobile.png",
+      "innerWidth": 375,
+      "innerHeight": 812,
+      "colors": 1538,
+      "minColors": 8,
+      "elements": {
+        "checked": 79,
+        "overflow": [],
+        "hidden": []
+      },
+      "styles": [
+        {
+          "selector": "body",
+          "found": "body",
+          "fontSize": "13.5px",
+          "lineHeight": "20.25px",
+          "color": "rgb(237, 237, 239)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 375,
+          "height": 951.75
+        },
+        {
+          "selector": "h1",
+          "found": "h1",
+          "fontSize": "14.5px",
+          "lineHeight": "21.75px",
+          "color": "rgb(237, 237, 239)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 147.42,
+          "height": 21.75
+        },
+        {
+          "selector": ".btn",
+          "found": ".btn",
+          "fontSize": "12.5px",
+          "lineHeight": "normal",
+          "color": "rgb(237, 237, 239)",
+          "fontFamily": "Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "6px",
+          "width": 120.42,
+          "height": 35
+        }
+      ],
+      "fonts": {
+        "hasCjk": true,
+        "reference": {
+          "cjk": 40,
+          "latin": 26.28
+        },
+        "stacks": [
+          {
+            "source": "body",
+            "families": [
+              {
+                "family": "Inter",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          },
+          {
+            "source": "h1",
+            "families": [
+              {
+                "family": "Inter",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          }
+        ]
+      },
+      "findings": [
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 13.5px / line-height 20.25px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 375×951.75",
+          "location": "skills/design-mode/assets/kits/desktop-app/slice.html @mobile body"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 14.5px / line-height 21.75px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 147.42×21.75",
+          "location": "skills/design-mode/assets/kits/desktop-app/slice.html @mobile h1"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 12.5px / line-height normal / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 120.42×35",
+          "location": "skills/design-mode/assets/kits/desktop-app/slice.html @mobile .btn"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 13.5px / line-height 20.25px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 1440×900",
+      "location": "skills/design-mode/assets/kits/desktop-app/slice.html @desktop body"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 14.5px / line-height 21.75px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 147.42×21.75",
+      "location": "skills/design-mode/assets/kits/desktop-app/slice.html @desktop h1"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 12.5px / line-height normal / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 120.42×35",
+      "location": "skills/design-mode/assets/kits/desktop-app/slice.html @desktop .btn"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 13.5px / line-height 20.25px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 375×951.75",
+      "location": "skills/design-mode/assets/kits/desktop-app/slice.html @mobile body"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 14.5px / line-height 21.75px / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 147.42×21.75",
+      "location": "skills/design-mode/assets/kits/desktop-app/slice.html @mobile h1"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 12.5px / line-height normal / color rgb(237, 237, 239) / font-family Inter, \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 120.42×35",
+      "location": "skills/design-mode/assets/kits/desktop-app/slice.html @mobile .btn"
+    }
+  ],
+  "bySeverity": {
+    "error": 0,
+    "warn": 0,
+    "info": 6
+  },
+  "verdict": "PASS — 仅 🔵 info，只记不拦",
+  "hygiene": {
+    "pid": 12293,
+    "pidGone": true,
+    "portFree": true,
+    "leftovers": [],
+    "reason": "close"
+  },
+  "identity": null
+}

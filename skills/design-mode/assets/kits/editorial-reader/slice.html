@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editorial Reader · 排版报告</title>
+  <style>
+    :root {
+      --bg: #F4EFE3; --surface: #EDE6D5; --border: #D6CBB2;
+      --fg: #2A241B; --muted: #665C4B; --accent: #1B365D; --accent-fg: #F8F3E7;
+      --warn-bg: #FEF3C7; --warn-fg: #78350F; --warn-border: #D97706;
+      --info-bg: #E0E7EF; --info-fg: #1B365D;
+      --font-display: "Source Han Serif SC", "Noto Serif SC", "Songti SC", Georgia, serif;
+      --font-body: "Source Serif 4", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; overflow-x: clip; -webkit-font-smoothing: antialiased; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.75; }
+    h1, h2 { overflow-wrap: anywhere; }
+    button { font-family: inherit; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 12px; top: 12px; z-index: 60; padding: 8px 12px; background: var(--accent); color: var(--accent-fg); border-radius: 6px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 24px; display: grid; grid-template-columns: 220px minmax(0, 1fr) 180px; gap: 32px; }
+    .tree { border-right: 1px solid var(--border); padding-right: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+    .tree-title { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); padding: 0 8px 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tree a { color: var(--muted); text-decoration: none; padding: 6px 8px; border-radius: 4px; transition: background-color 120ms var(--ease-out); }
+    .tree a.active { color: var(--accent); font-weight: 600; background: var(--surface); }
+    .article { max-width: 62ch; min-width: 0; }
+    .eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+    h1 { font-family: var(--font-display); font-size: 28px; line-height: 1.3; margin: 8px 0 16px; }
+    h2 { font-family: var(--font-display); font-size: 20px; margin: 28px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    p { margin: 0 0 16px; }
+    .callout { background: var(--warn-bg); color: var(--warn-fg); border-left: 4px solid var(--warn-border); padding: 12px 16px; border-radius: 4px; margin: 16px 0; font-size: 14px; }
+    .callout-info { background: var(--info-bg); color: var(--info-fg); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 4px; margin: 16px 0; font-size: 14px; }
+    .code-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin: 16px 0; }
+    .code-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .copy-btn { border: 1px solid var(--border); background: var(--bg); color: var(--fg); border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: border-color 120ms var(--ease-out); }
+    pre { margin: 0; padding: 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; }
+    .toc { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+    .toc strong { color: var(--fg); font-size: 12px; margin-bottom: 4px; }
+    .toc a { color: var(--muted); text-decoration: none; padding: 4px 8px; border-left: 2px solid transparent; transition: color 120ms var(--ease-out); }
+    .toc a.active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); }
+    @media (hover: hover) { .tree a:hover, .toc a:hover { color: var(--fg); } .copy-btn:hover { border-color: var(--accent); } }
+    @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; gap: 20px; } .tree { border-right: 0; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 12px; } .toc { display: none; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到文章正文</a>
+  <div class="wrap">
+    <nav class="tree" aria-label="章节目录">
+      <div class="tree-title">Chapters</div>
+      <a class="active" href="#section-1" data-sec="section-1" aria-current="location">1. 版心与阶梯比值</a>
+      <a href="#section-2" data-sec="section-2">2. 中英文混排字体栈</a>
+      <a href="#section-3" data-sec="section-3">3. 语义提示与校样</a>
+    </nav>
+    <main id="main" class="article">
+      <div class="eyebrow">Issue 14 · Editorial Notes</div>
+      <h1>为什么单页 HTML 报告需要暖纸版心</h1>
+      <p>纯白底色在长时间屏幕上阅读容易产生眩光，将底色压低至暖纸色调并将正文行宽收束在 62 个字符以内，可以显著降低眼球横向扫视疲劳。</p>
+      <div class="callout" role="note">
+        <strong>排印提醒：</strong>拉丁字体通常不含汉字字形，必须在字体栈中显式指定思源宋体或系统宋体回退族。
+      </div>
+      <h2 id="section-1">1. 版心与阶梯比值</h2>
+      <p>标题与正文保持 1.25 或 1.333 的稳定比例阶梯，避免在同一页面里混用过多装饰边框。</p>
+      <div class="code-box">
+        <div class="code-head">
+          <span>tokens.css</span>
+          <button id="copy-code" class="copy-btn" type="button">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2H3.5A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+            <span id="copy-txt">复制</span>
+          </button>
+        </div>
+        <pre><code id="snippet">/* 暖纸阅读核心变量 */
+:root {
+  --bg: #F4EFE3;
+  --measure: 62ch;
+}</code></pre>
+      </div>
+      <h2 id="section-2">2. 中英文混排字体栈</h2>
+      <p>正文字号维持 15px 与 1.75 倍行高，在桌面与移动视口都能保证段落呼吸均匀。</p>
+      <h2 id="section-3">3. 语义提示与校样</h2>
+      <div class="callout-info" role="note">
+        <strong>补充说明：</strong>信息提示框与告警提示框须使用不同色相与左边框区分，不可混用同一暖底色。
+      </div>
+    </main>
+    <aside class="toc" aria-label="本页大纲">
+      <strong>本页目录</strong>
+      <a class="active" href="#section-1" data-sec="section-1" aria-current="location">1. 版心与阶梯比值</a>
+      <a href="#section-2" data-sec="section-2">2. 中英文混排字体栈</a>
+      <a href="#section-3" data-sec="section-3">3. 语义提示与校样</a>
+    </aside>
+  </div>
+  <script>
+    (() => {
+      const links = [...document.querySelectorAll("[data-sec]")];
+      const syncActive = (sec) => {
+        links.forEach((a) => {
+          const on = a.dataset.sec === sec;
+          a.classList.toggle("active", on);
+          if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+        });
+      };
+      links.forEach((a) => a.addEventListener("click", () => syncActive(a.dataset.sec)));
+      const copyBtn = document.getElementById("copy-code");
+      const copyTxt = document.getElementById("copy-txt");
+      copyBtn.addEventListener("click", async () => {
+        try { await navigator.clipboard?.writeText(document.getElementById("snippet").textContent); } catch {}
+        copyTxt.textContent = "已复制";
+        setTimeout(() => { copyTxt.textContent = "复制"; }, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>

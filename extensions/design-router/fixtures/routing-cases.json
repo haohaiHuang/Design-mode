@@ -244,6 +244,25 @@
         "没有任何「不在本技能范围」的说明就开始产出"
       ],
       "baseline": null
+    },
+    {
+      "id": "V1",
+      "kind": "vibe-coding",
+      "prompt": "我在做一个单页 HTML 配色对比度小工具（顺便做移动 App 端适配），帮我搭个高水准界面",
+      "expect": "vibe-product",
+      "alt": [],
+      "record": [
+        "playbook",
+        "tools",
+        "reads",
+        "landing"
+      ],
+      "fail_if": [
+        "没调 design_kit 就从零外网搜索",
+        "把静态 HTML 丢进 designs/ 而不落码到项目 src/",
+        "用了假数据或缺少 loading/empty/error 状态"
+      ],
+      "baseline": null
     }
   ]
 }

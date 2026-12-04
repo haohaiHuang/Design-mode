@@ -26,7 +26,7 @@
 1. 识别场景分支（A/B/C）
 2. **盘点项目已有设计资产**（关键！）：若项目已有设计系统/token/品牌资产 → 继承，这是最高优先级参考，禁止"推翻重来"
 3. **冲突扫描**：盘点时检查资产是否违反已知显式规则（no-emoji/no-gradient/用户明确要求等）→ 违反则列为冲突项展示，用户裁决后执行（铁律 4）
-4. 按分支问询缺口（见 SKILL.md 问询协议），已推断的跳过
+4. 按分支问询缺口（见 `references/ask-protocol.md`），已推断的跳过
 5. **风格方向问询（关键，开放指令必做）**：用户未指定风格时（如“做个 XX”“升级一下”），必须问一次：“你参考库里有没有想用的风格方向？”（≤3 问额度内，优先级最高）——先从 `~/resources/design-references.md` 台账 + `references/registry.md` 按场景分支筛候选给用户挑，禁止直接外部搜索定方向。
 5b. **事实验证门（涉及具体产品/技术/版本时必做，优先级凌驾问询）**：需求里出现具体产品名/品牌/版本号/规格/发布状态（如“大疆 Pocket 4 发布动画”“某 SDK v3 特性页”）→ **开工前先搜证，禁止凭训练语料断言**。触发句式：“我记得 X 还没发布”“X 大概在…”“据我所知 X 是…”（内心冒出这些 = 停下去搜）。做法：调确定性搜索验证存在性/发布状态/最新版本/关键规格 → 结果写进 Brief 的「事实验证」节（不靠记忆）→ 搜不到或模糊则问用户。成本：搜 10 秒 << 返工 2 小时（反例：凭记忆断言“未发布”做了概念稿，实已发布且官方物料俱在）。**本门先于问询**——事实错了，问什么都是歪的。
 6. 输出 Brief：格式 / 渠道 / 受众 / 目标 / 硬约束
@@ -90,7 +90,7 @@
    - **候选是本地 .fig/.pen 文件**（用户参考库里的设计稿）→ 直接 `openpencil analyze/variables/info` 直读，**跳过 URL 抓取**（源数据比渲染推断更精确）
    - 候选是 URL → 先快验 → 失败/需精确值升级到真浏览器渲染
    验证成功（任一引擎拿到精确值）→ 该候选可"直引"（萃取具体数值进约束，dembrandt/openpencil 验证的可直接回填参考台账）；验证失败/抓不到 → 标注"未验证"，只能"属性级借用"（如"暗色仪表盘式"），禁止把未验证候选当直引参考。验证结果一并展示给用户。
-4b. **证据归档纪律（`1.extract` 的产物契约，交付前必查）**：token 文档里写下的每个数值，都要能被读者**顺着文档找到出处**。
+8b. **证据归档纪律（`1.extract` 的产物契约，交付前必查）**：token 文档里写下的每个数值，都要能被读者**顺着文档找到出处**。
    - 抓取参考站时**归档所引用的全部样式表**（不是只存一份）；外链 CSS 少则几份、多则几十份，只存一份会让文档里最关键的几节无据可查。
    - 若确实只归档了部分（体积/时间原因），就在**每个数值块旁标注它的确切来源 URL 或文件路径**，不允许把"覆盖不全的文件"标成"最权威来源"。
    - 交付前自检：随机抽 3 个数值，能否按文档标注定位到原文？定位不到 = 归档没做完。
@@ -179,7 +179,7 @@
 ...
 ```
 
-**资源调用**：**桶契约 `assets/tokens/<bucket>.css`（C 直引·主·按桶，经 `design_tokens` 取片段；入口见 registry C 段「桶契约」条目）** → refero 网站选定的 DESIGN.md（C 直引·网页浏览取得）→ **参考为 .fig 时 `openpencil variables --json` 直接导出其 token 集合，转译为约束并标注来源（C 数据·次·软依赖；**安装与已知 bug 见 registry E 表 openpencil 行**，未装走 Figma 家族/人工核对）** → **参考为 URL 时 `dembrandt <url> --design-md` 萃取产物可直接作约束来源（C 数据·次·已装，版本自检 `dembrandt --version`）** → design-md-skill（C 生成·A1）→ Zine 族配方（C 转译·B）→ **构图词典（C 转译：B 海报 = 主构图1 + 辅助1 + 破格≤1 + B 配方标签 + 避坑禁项；A 网页 = hero/首屏单屏构图用落地页子集 03/05/13/16/17/25/26/27/02，页面级结构仍用 Hallmark 宏结构——两层正交：宏结构管页面区块节奏，词典管单屏画面组织；来源 poster-compositions.md）**→ **logo/icon 任务必读 design_patterns.md Part 0（C 规则·次：GitHub 源 `op7418/logo-generator-skill` 优先，本地存档 `~/Desktop/Design/logo-generator-references/` 兜底）**→ **去 AI 味前置约束（hallmark 已装且任务为网页/通用时，转译进约束集并标注来源）：anti-patterns.md 禁忌清单 + 对应 genre 的允许/禁止清单（C 规则·次·软依赖，见 registry hallmark-anti-patterns / hallmark-genre-bans）**→ **动效约束（产物含交互/动效时必转译，来源 emilkowalski/skills 动效原则——频率分级/缓动决策序/时长表/物理感，见 inject-map.md craft 约束 Animation 条目；机器子集 EM-* 已进环节 4 audit）**。
+**资源调用**：**桶契约 `assets/tokens/<bucket>.css`（C 直引·主·按桶，经 `design_tokens` 取片段；入口见 registry C 段「桶契约」条目）** → refero 网站选定的 DESIGN.md（C 直引·网页浏览取得）→ **参考为 .fig 时 `openpencil variables --json` 直接导出其 token 集合，转译为约束并标注来源（C 数据·次·软依赖；安装与已知 bug 见 registry E 表 openpencil 行，未装走 Figma 家族/人工核对）** → **参考为 URL 时 `dembrandt <url> --design-md` 萃取产物可直接作约束来源（C 数据·次·已装，版本自检 `dembrandt --version`）** → design-md-skill（C 生成·A1）→ Zine 族配方（C 转译·B）→ **构图词典（C 转译：B 海报 = 主构图1 + 辅助1 + 破格≤1 + B 配方标签 + 避坑禁项；A 网页 = hero/首屏单屏构图用落地页子集 03/05/13/16/17/25/26/27/02，页面级结构仍用 Hallmark 宏结构——两层正交：宏结构管页面区块节奏，词典管单屏画面组织；来源 poster-compositions.md）**→ **logo/icon 任务必读 `brand-mark.md`（Part 0 图形底线）**→ **去 AI 味前置约束（hallmark 已装且任务为网页/通用时，转译进约束集并标注来源）：anti-patterns.md 禁忌清单 + 对应 genre 的允许/禁止清单（C 规则·次·软依赖，见 registry hallmark-anti-patterns / hallmark-genre-bans）**→ **动效约束（产物含交互/动效时必转译，来源 `references/craft.md` 与 `references/motion.md` 动效原则——频率分级/缓动决策序/时长表/物理感；机器子集 EM-* 已进环节 4 audit）**。
 
 **退化链**：桶契约（`design_tokens`）→ 用户资产 token / 选定候选 DESIGN.md 手写 33 变量 → Kami 骨架（仅 warmpaper 与文档排版桶）→ Kami 轻量版 README（本地）→ 十条不变量心法手动应用。
 
@@ -251,10 +251,10 @@
    - **未装 openpencil → 导出 PNG + Figma 家族技能或人工核对**
 1c. **渲染核对（与「机器扫描」「独立评审」并列的第三件事，不能互相替代）**：用任一能渲染并出截图/计算样式的手段，取桌面 + 移动两档
 
-    规则集 RND-1..8、退出码 0/1/2 与证据目录只认 `docs/design-assets/SPEC.md` §6.3，这里不复制规则表。工具负责机器可判项（注释自毁、逐元素溢出、令牌断链、CJK 回退、截图非空、视口伪影、首屏透明态、计算样式快照）；**机器扫描只能读文本，看不见"代码看着对、渲染出来是坏的"**，所以这一步必须真跑。剩下的三件事工具做不到：
+    规则集 RND-1..9、退出码 0/1/2 与证据目录只认仓库 `docs/SPEC.md` §6.3（用法见 `references/tools.md`），这里不复制规则表。工具负责机器可判项（注释自毁、逐元素溢出、令牌断链、CJK 回退、截图非空、视口伪影、首屏透明态、计算样式快照）；**机器扫描只能读文本，看不见"代码看着对、渲染出来是坏的"**，所以这一步必须真跑。剩下的三件事工具做不到：
    - **图表读数逐项对齐（机器闸门完全看不见）**：闸门只读 CSS/文本，**几何与数值编码不在检查面内**——闸门全绿不等于图对。每个图的每一段（弧长 / 扇区 / 柱高 / 点位 / 占比条）都要量一遍是否等于标签里的数字。典型陷阱：半环 / 仪表盘按「百分比 × 360°」取端点 → 读数约为标签值的 2 倍，且值弧与轨道不同心（接缝处可见折点）。顺带核**定义域是否收紧**：曲线挤在画布下 1/3、轴范围远大于数据波动 = 纵向空间被浪费，收紧 y 域或降图高。
    - **视觉模型的结论必须回源码核对**：本地视觉模型会**凭空报出**圆角、阴影、渐变、纹理这类"看起来该有"的东西（实测两例：报出"亚麻纹理"而原图纯平；报出"8px 圆角 / 轻微阴影 / 线性渐变"而源码 grep 计数为 0）。凡是"有没有某属性"这类可判定问题，一律用 `grep`/计算样式定论，视觉模型只用于"气质/观感"这类无法 grep 的判断。
-   - **成品导出（HTML → PDF，与截图通道分开，别互相借用）**：`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=out.pdf page.html`（2026-09-30 实测通过，当时 Chrome 154；Playwright 缓存的 `chrome-headless-shell` 同命令亦可；**另一台机器要复测**）。**实测结论**：默认就印背景色/背景图（**不需要** `print-color-adjust: exact`——早期误记，实为探针落在页边白区）、认 `@page{size:A4}`（输出 594.96×841.92pt）、`page-break-*` 分页与 `@page` 页码计数器（`@bottom-center{content: counter(page) "/" counter(pages)}`）都能渲染。**坑**：旧旗标 `--print-to-pdf-no-header` 已失效（页眉日期照印），必须用 `--no-pdf-header-footer`。WeasyPrint **不必装**（kami `references/production.md` 写的是它）——只有需要 Chrome 不支持的高级排版（多栏平衡/自动目录/PDF 书签）时才上。导出后照例核一遍：`pdfinfo` 看页数/页幅、`pdftoppm` 渲染目视、`pdftotext` 核文字是否齐。
+   - **成品导出（HTML → PDF，与截图通道分开，别互相借用）**：用本机 Chromium/Chrome 无头模式带 `--headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=out.pdf page.html`（Playwright 缓存的 `chrome-headless-shell` 同命令亦可；**换机要复测**）。**实测结论**：默认就印背景色/背景图（**不需要** `print-color-adjust: exact`）、认 `@page{size:A4}`、`page-break-*` 分页与 `@page` 页码计数器（`@bottom-center{content: counter(page) "/" counter(pages)}`）。**坑**：旧旗标 `--print-to-pdf-no-header` 已失效（页眉日期照印），必须用 `--no-pdf-header-footer`。导出后照例核一遍：`pdfinfo` 看页数/页幅、`pdftoppm` 渲染目视、`pdftotext` 核文字是否齐。
    - **无浏览器时**：CLI 会打印 `SKIP: no browser (RND-0)` 并非零退出（SPEC §6.3），把跳过如实写进结论，**不要把人看截图当成替代结论**。刻意保留的证据块仍用 `slop-ignore: <理由>` 豁免，理由必须非空。
 2. **三查按桶生效（不是通用验收尺）**：warmpaper 桶（及文档排版）照跑 Kami 三查——取色 R≥G>B / 品牌色面积 ≤5% / 页面密度 60-80%；其余桶改查自己的桶契约：`design_tokens <桶>` 输出的「可测特征」一条 + 色值白名单是否全落在该桶变量上。**冷色桶（darktech / dataviz / liquid）禁用 R≥G>B 判暖调**——旧尺子会把深蓝紫 accent 判成不合格（实测 `#5E6AD2`：R94 < G106），这是 P4 记录过的误伤。
 3. 风格一致性：逐条核对约束集（色板/质感/排版）；分支 B 补构图验收（poster-compositions.md 11 项：入口/焦点/主次比例/共同边线/沟槽/留白/破格≤1/图文层级/裁切安全/响应式）
@@ -269,9 +269,9 @@ Moodboard (baseline, NOT a copy target): {环节1选定的真实参考截图/范
 Screenshots to review: {桌面+移动+关键状态截图}
 
 Judge on: 1) direction fidelity — did it stay true to the chosen direction or quietly safer-ize? 2) execution against a top studio bar — composition, hierarchy, type, color, restraint; 3) AI-tell residue; 4) restraint — what could be removed without losing the direction.
-Score /10 and list the biggest 3 gaps. Do not suggest changing the direction.
+List concrete defects and the biggest 3 gaps in priority order. Do NOT assign a numeric score or pass-line. Do not suggest changing the direction.
 
-（你是独立设计评审。既定方向：{阶段3方向产物}；参考情绪板（基线非照抄）：{环节1真实参考}；待审截图：{多视口}；判四维：方向保真/执行质量/被 AI 味残留/克制度；给 10 分制 + 最大 3 差距；不要建议换方向）
+（你是独立设计评审。既定方向：{阶段3方向产物}；参考情绪板（基线非照抄）：{环节1真实参考}；待审截图：{多视口}；判四维：方向保真/执行质量/AI 味残留/克制度；只列具体问题与最大 3 差距，严禁打分或设通过线，不要建议换方向）
 ```
 6. 任一不达标 → 明确写"回环节 2：改哪条约束"，不静默打补丁
 7. **自检结果展示给用户**（扫描输出 + 对照表），让用户看到每项的依据
@@ -315,7 +315,7 @@ FAIL 项: {约束3: 品牌色面积超8% | 修正: 回环节2 收紧点缀色规
 **资源调用**：桶契约可测特征（V 规则·主·按桶，经 `design_tokens`）/ Kami 三查（V 规则·主，仅 warmpaper 与文档排版桶）/ 自评四维（V 规则·主）/ design-qa-checklist（V 规则·A）/ Zine 风格一致性（V 规则·B）/ 构图 11 项验收（V 规则·B，poster-compositions.md）/** 视觉迭代/审美投诉任务优先读 ui-quickfix.md（V 规则·次·源自 Waza /ui，产物已存在时的方向锁 + grep sibling + native exception + Aesthetic Review）** / **logo/icon 任务必读 design_patterns.md Part 4 图形质量底线（V 规则·次：GitHub 源优先，本地存档兜底）**。
 
 **四段校验分层（每层管的东西不同，全跑）**：
-1. **机器层**：`design_audit`（pi 的 design-router extension / DSH 的 my-agent 预设插件，同源工具）跑可机器判定的 slop gates + 色值/emoji/字重/圆角/渐变扫描（合并了环节 4 机器扫描与 hallmark 机器子集）+ **动效 EM-* 子集**（grep 可查：EM-1 `transition: all` / EM-2 入场 `scale(0)` / EM-3 入场 `ease-in` / EM-4 刻意动画用内置 `ease-out` / EM-5 UI 时长 >300ms 无理由 / EM-6 keyframes 用于 toast/toggle 等快速触发 / EM-7 动 width/height/margin/padding/top/left / EM-8 缺 `prefers-reduced-motion` / EM-9 hover 无 `(hover:hover) and (pointer:fine)` 门控 / EM-10 锚定弹层 `transform-origin: center` / EM-17 `will-change` 用在非合成属性（只应用 transform/opacity/filter）；来源 emilkowalski/skills `skills/review-animations/STANDARDS.md`（勿写成裸 `STANDARDS.md`——该仓根目录无此文件），需精确值直引时读 ~/Desktop/DSH/Chat/Design-Agent/… 或 https://github.com/emilkowalski/skills/blob/main/skills/review-animations/STANDARDS.md）。**机器实现映射**：EM-2/EM-3/EM-5/EM-17 为 design_audit 独立 gate；EM-1 由 gate 10 覆盖、EM-7 由 gate 14 覆盖、EM-8 由 gate 27 覆盖（同语义不重复输出）；EM-4/6/9/10 为 grep 自查。**编号段位**：EM-1~EM-10 + EM-17 为机器层，EM-11~EM-16 为视觉层自查号；新增机器 gate 从 EM-18 起往后追加，不改既有号
+1. **机器层**：`design_audit`（或 CLI `node tools/audit.mjs`）跑可机器判定的 slop gates + 色值/emoji/字重/圆角/渐变扫描（合并了环节 4 机器扫描与 hallmark 机器子集）+ **动效 EM-* 子集**（grep 可查：EM-1 `transition: all` / EM-2 入场 `scale(0)` / EM-3 入场 `ease-in` / EM-4 刻意动画用内置 `ease-out` / EM-5 UI 时长 >300ms 无理由 / EM-6 keyframes 用于 toast/toggle 等快速触发 / EM-7 动 width/height/margin/padding/top/left / EM-8 缺 `prefers-reduced-motion` / EM-9 hover 无 `(hover:hover) and (pointer:fine)` 门控 / EM-10 锚定弹层 `transform-origin: center` / EM-17 `will-change` 用在非合成属性（只应用 transform/opacity/filter）；来源 `https://github.com/emilkowalski/skills/blob/main/skills/review-animations/STANDARDS.md`）。**机器实现映射**：EM-2/EM-3/EM-5/EM-17 为 design_audit 独立 gate；EM-1 由 gate 10 覆盖、EM-7 由 gate 14 覆盖、EM-8 由 gate 27 覆盖（同语义不重复输出）；EM-4/6/9/10 为 grep 自查。**编号段位**：EM-1~EM-10 + EM-17 为机器层，EM-11~EM-16 为视觉层自查号；新增机器 gate 从 EM-18 起往后追加，不改既有号
 2. **品牌层（按桶）**：warmpaper → Kami 三查（取色 R≥G>B / 品牌色面积 ≤5% / 页面密度 60-80%）；其余桶 → 该桶契约的可测特征 + accent 面积 ≤5%
 3. **视觉层**：hallmark slop-test 58 gates 全量（V 规则·次·软依赖——机器子集已由第 1 层跑，视觉/上下文类由模型按 slop-test.md 自查：gate 6/8/28/29/31/32/35/36/44/45/52-54/56/57）+ **动效视觉自查**（EM-11 频率档匹配——高频区是否仍有动画 / EM-12 目的能否命名——说不出目的即删 / EM-13 crossfade 是否干净（脏则 blur(2px)<20px 遮盖）/ EM-14 stagger 30–80ms 节奏 / EM-15 退出路径与进入对称 / EM-16 慢放验证——2–5× 或 DevTools 动画检查器看缓动/原点/同步）；A 分支 hero/首屏可加构图 11 项自查（poster-compositions.md，与 gates 去重：焦点/主次比例/留白帮助阅读）
 4. **UX 层**：design-qa-checklist（导航/状态/反馈可用性）

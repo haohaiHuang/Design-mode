@@ -30,6 +30,7 @@ import { renderDesignTokens, findAssetsDir, BUCKETS as TOKEN_BUCKETS } from "./l
 import { domainJson } from "./lib/value-domain.mjs";
 import { runValueChecks, GROUP_META } from "./lib/value-check.mjs";
 import { formatEvidence, readEvidence } from "./lib/evidence.mjs";
+import { matchKits, renderKitOutput } from "./lib/kits.mjs";
 import { runHandoffChecks } from "./lib/handoff.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -397,6 +398,16 @@ export function runRoute({ query: rawQuery }) {
     const known = (layer.slugs ?? []).filter((s) => registry.resources.some((r) => r.slug === s));
     return `- **${name}** ${layer.desc}｜代表: ${known.join(", ") || "（无）"}（不算桶，不占 ≥2 桶计数）`;
   };
+  const kitHits = q ? matchKits(q) : [];
+  if (kitHits.length) {
+    const top = kitHits[0];
+    lines.push(
+      "### 内置产品套件（Vibe Coding 快车道，无需外网调研）",
+      `- 推荐套件: **${top.kit.id}**（${top.kit.name} · 命中: ${top.hits.join(", ")}）｜默认桶皮肤: \`${top.kit.defaultBucket}\``,
+      `- 直接取切片: \`design_kit ${top.kit.id} --slice\`（或 \`node tools/kit.mjs ${top.kit.id} --slice\`）`,
+      "",
+    );
+  }
   if (matched) {
     const { pattern, route } = matched;
     lines.push(`匹配模式: ${pattern}`, "");
@@ -519,12 +530,21 @@ export function runDiversity({ c1, c2, c3 }) {
     if (/(display|展示|grotesk|黑体|无衬线|sans|inter|roboto|space grotesk|plus jakarta|noto sans)/.test(lower)) return "无衬线/展示";
     return "未识别";
   };
-  const src = (t) => {
-    // 只有 4 个可路由桶 + 附加配色层 dataviz 算“来源桶”；已下线的 bold/liquid/retro 不再当桶名
-    const m = t.match(/(minimal|editorial|darktech|warmpaper|dataviz)/i);
-    return m ? m[1].toLowerCase() : "未标注";
+  const parseSource = (t) => {
+    // 只有 4 个可路由风格桶计入跨桶数；dataviz 是附加配色层，不算桶（ADR-0002）
+    const bm = t.match(/(minimal|editorial|darktech|warmpaper)/i);
+    const bucket = bm ? bm[1].toLowerCase() : null;
+    const resMatch =
+      t.match(/(?:来源桶|桶)\s*[:：]?\s*[a-z0-9-]+\s*\/\s*([^\s|｜]+)/i) ||
+      t.match(/来源\s*[:：]\s*([^\s|｜]+)/i);
+    const resource = resMatch ? resMatch[1].trim().toLowerCase() : bucket || "未标注";
+    const label = bucket && resource !== bucket ? `${bucket}/${resource}` : bucket || resource;
+    return { bucket, resource, label };
   };
-  const profiles = cands.map((c) => ({ ...c, hue: hueFamily(c.text), font: fontTone(c.text), src: src(c.text) }));
+  const profiles = cands.map((c) => {
+    const s = parseSource(c.text);
+    return { ...c, hue: hueFamily(c.text), font: fontTone(c.text), bucket: s.bucket, resource: s.resource, src: s.label };
+  });
   const lines = [`## design_diversity · 候选差异度检查`, ""];
   lines.push("| 候选 | 色相族 | 字体气质 | 来源桶/资源 |", "| --- | --- | --- | --- |");
   for (const p of profiles) lines.push(`| ${p.label} | ${p.hue} | ${p.font} | ${p.src} |`);
@@ -535,10 +555,14 @@ export function runDiversity({ c1, c2, c3 }) {
   for (const [i, j, label] of pairs) {
     const a = profiles[i], b = profiles[j];
     const diff = dims.filter((d) => a[d] !== b[d]);
-    const srcDiff = a.src !== b.src;
+    const srcDiff = a.resource !== b.resource;
     const dimNote = diff.length === 0 ? "⚠️ 色相与字体全部相同" : `色相${diff.includes("hue") ? "异" : "同"} · 字体${diff.includes("font") ? "异" : "同"}`;
     lines.push(`- ${label}: ${dimNote} · 来源${srcDiff ? "异" : "同⚠️"}`);
     if (diff.length === 0 || !srcDiff) issues.push(`${label} ${diff.length === 0 ? "色相/字体全同" : "来源相同"}`);
+  }
+  const distinctBuckets = new Set(profiles.map((p) => p.bucket).filter(Boolean));
+  if (distinctBuckets.size > 0 && distinctBuckets.size < 2) {
+    issues.push(`风格桶仅 ${distinctBuckets.size} 个（${[...distinctBuckets].join(",")}），须 ≥2 个不同桶（dataviz 不计入）`);
   }
   const pass = issues.length === 0;
   const hues = new Set(profiles.map((p) => p.hue));
@@ -618,14 +642,27 @@ export function runLookup({ branch: rawBranch, stage }) {
   return ok(lines.join("\n"), { branch, stage, count: hits.length, evidence, evidenceMissing: missing });
 }
 
-export function runTokens({ bucket, parts, domain }) {
+export function runTokens({ bucket, parts, domain, format, accent, semantic, tone }) {
   try {
     // --domain：封闭值域（字号/圆角/时长/曲线）的机器可读出口——契约生成与测试读同一份，不各写一张表
     if (domain) return ok(JSON.stringify(domainJson(), null, 2), {});
     const text = renderDesignTokens(bucket, {
       parts: parts ? String(parts).split(/[,，\s]+/).filter(Boolean) : undefined,
+      format,
+      accent,
+      tone,
+      semantic: Boolean(semantic),
     });
-    return ok(text, { bucket });
+    return ok(text, { bucket, format: format || "contract", tone: tone || "balanced" });
+  } catch (e) {
+    return fail(e.message);
+  }
+}
+
+export function runKit({ id, query, slice }) {
+  try {
+    const res = renderKitOutput({ id, query, slice: Boolean(slice) });
+    return ok(res.text, res.details);
   } catch (e) {
     return fail(e.message);
   }
@@ -651,7 +688,7 @@ export function runAudit({ target, cwd }) {
   const kept = applyIgnores(findings, files);
   const ignored = findings.length - kept.length;
   const ignoreNote = ignored ? `\n（另有 ${ignored} 项被 \`slop-ignore\` 标记豁免，已核对该行/块确有理由）` : "";
-  const text = formatFindings(kept, isPage);
+  const text = formatFindings(kept, isPage) + ignoreNote;
   const errors = kept.filter((f) => f.severity === "error").length;
   // details 只保留原先那三个键：多一个键就算输出变了（parity 快照逐字段比对）
   return ok([text, `\n扫描 ${paths.length} 个文件：${paths.slice(0, 8).join(", ")}${paths.length > 8 ? " …" : ""}`],
@@ -775,8 +812,8 @@ export function statusSummary() {
     `· registry: ${registry.resources.length} 条资源 / ${Object.keys(registry.routes).length} 个分支路由（data/registry.json）`,
     `· 风格桶: ${Object.keys(registry.buckets || {}).length} 桶 · 需求路由表 ${Object.keys(registry.routing || {}).length} 条 · 质量日志 ${Object.keys(loadQualityLog().entries).length} 条（~/.pi/design-router-quality.json）`,
     `· 版本配套: extension ${manifest.extensionVersion || "?"} · 转译自的规则基线 ${manifest.hallmarkRuleVersion || "?"}（上游基线见 skill 的 MIRROR.md） · registry 生成 ${manifest.registryGenerated || "?"}`,
-    `· 入口: 手动 /skill:design-mode（不再向会话注入规则；9 个工具按需调用）`,
-    `· 检查器: typography / layout / a11y / copy / contrast / cheat / kill-slop / assets（design_audit 全跑，design_contrast 单跑 contrast）`,
+    `· 入口: /skill:design-mode（3.0 含 Vibe Product 内置 6 套件 + 11 个工具按需调用）`,
+    `· 检查器: typography / layout / a11y / copy / contrast / cheat / kill-slop / assets / motion（design_audit 全跑，design_contrast 单跑 contrast）`,
     `· 资产层: DR-A1 渐变冒充视觉 / DR-A2 资产断链`,
   ];
 }

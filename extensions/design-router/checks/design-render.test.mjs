@@ -26,6 +26,7 @@ import {
   checkCjk,
   checkFirstScreen,
   checkComputedStyles,
+  checkComputedDomain,
   checkScreenshot,
   checkPageIdentity,
   analyzeSnapshot,
@@ -66,6 +67,8 @@ const fixture = (name) => readFileSync(join(import.meta.dirname, "..", "fixtures
   check(JSON.stringify(one.sizes) === JSON.stringify(["mobile"]), "--size mobile 只跑一个视口");
   const two = parseArgs(["page.html", "--size", "desktop,mobile"]);
   check(two.sizes.length === 2, "--size desktop,mobile 解析两个视口");
+  const three = parseArgs(["page.html", "--size", "desktop,tablet,mobile"]);
+  check(JSON.stringify(three.sizes) === JSON.stringify(["desktop", "tablet", "mobile"]), "--size desktop,tablet,mobile 解析三个视口", JSON.stringify(three.sizes));
   const dup = parseArgs(["--size", "mobile,mobile", "page.html"]);
   check(dup.sizes.length === 1, "--size 重复项去重");
 
@@ -74,11 +77,15 @@ const fixture = (name) => readFileSync(join(import.meta.dirname, "..", "fixtures
 
   let threw = null;
   try {
-    parseArgs(["--size", "tablet", "page.html"]);
+    parseArgs(["--size", "watch", "page.html"]);
   } catch (e) {
     threw = e;
   }
-  check(/desktop/.test(threw?.message ?? "") && /mobile/.test(threw?.message ?? ""), "未知 --size 报错并列出可用值", threw?.message);
+  check(
+    /desktop/.test(threw?.message ?? "") && /tablet/.test(threw?.message ?? "") && /mobile/.test(threw?.message ?? ""),
+    "未知 --size 报错并列出可用值（desktop / tablet / mobile）",
+    threw?.message,
+  );
 
   threw = null;
   try {
@@ -317,6 +324,51 @@ const stack = (source, families) => ({ source, families });
   check(checkComputedStyles([], { file: "a.html", size: "mobile" }).length === 0, "没有可采样元素 → 0 条");
 }
 
+// ─────────────────────────── RND-10 · 计算样式值域抽检 ───────────────────────────
+{
+  // 越界命中的典型案例（Tailwind 任意值 / 浏览器默认 ease）
+  const badSamples = [
+    { selector: "p.text-[17px]", fontSize: "17px", borderRadius: "0px", transitionDuration: "0s", transitionTimingFunction: "ease", width: 200, height: 24 },
+    { selector: "button.rounded-[7px]", fontSize: "14px", borderRadius: "7px", transitionDuration: "0s", transitionTimingFunction: "ease", width: 120, height: 40 },
+    { selector: "a.dur-bad", fontSize: "14px", borderRadius: "0px", transitionDuration: "0.45s", transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)", width: 80, height: 24 },
+    { selector: "button.ease-default", fontSize: "14px", borderRadius: "8px", transitionDuration: "0.2s", transitionTimingFunction: "ease", width: 100, height: 36 },
+  ];
+  const hits = checkComputedDomain(badSamples, { file: "app.html", size: "desktop" });
+  check(hits.length === 4, `RND-10 命中 4 条计算样式越界（实际 ${hits.length}）`);
+  check(hits.every((f) => f.gate === "RND-10" && f.rule === "render-computed-domain" && f.severity === "warn"), "RND-10 全为 warn 档");
+  check(/p\.text-\[17px\]\s*→.*17px/.test(hits[0]?.message ?? ""), "RND-10 报出 selector → 17px 字号越界", hits[0]?.message);
+  check(/button\.rounded-\[7px\]\s*→.*7px/.test(hits[1]?.message ?? ""), "RND-10 报出 selector → 7px 圆角越界", hits[1]?.message);
+  check(/a\.dur-bad\s*→.*450ms/.test(hits[2]?.message ?? ""), "RND-10 报出 selector → 450ms 时长越界", hits[2]?.message);
+  check(/button\.ease-default\s*→.*ease/.test(hits[3]?.message ?? ""), "RND-10 对非零过渡时长的默认 ease 报错", hits[3]?.message);
+
+  // 合法反例（精准豁免，零误报）
+  const validSamples = [
+    { selector: "body", fontSize: "16px", borderRadius: "0px", transitionDuration: "0s", transitionTimingFunction: "ease", width: 1440, height: 900 },
+    { selector: "h1", fontSize: "31px", borderRadius: "0px", transitionDuration: "0ms", transitionTimingFunction: "ease", width: 600, height: 40 },
+    { selector: "p", fontSize: "13.5px", borderRadius: "0px", transitionDuration: "0s", transitionTimingFunction: "ease", transitionProperty: "none", width: 500, height: 24 },
+    { selector: ".pill", fontSize: "14px", borderRadius: "50%", transitionDuration: "0.12s", transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)", width: 40, height: 40 },
+    { selector: ".pill-full", fontSize: "14px", borderRadius: "9999px", transitionDuration: "0.2s", transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)", width: 120, height: 36 },
+    { selector: ".pill-tw4", fontSize: "14px", borderRadius: "3.40282e+38px", transitionDuration: "0.32s", transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)", width: 120, height: 36 },
+    { selector: ".pill-half-h", fontSize: "14px", borderRadius: "20px", transitionDuration: "0s", transitionTimingFunction: "ease", width: 120, height: 40 },
+    { selector: ".card", fontSize: "16px", borderRadius: "12px 0px 0px 12px", transitionDuration: "0.12s, 0.2s", transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)", width: 320, height: 180 },
+  ];
+  const cleanHits = checkComputedDomain(validSamples, { file: "app.html", size: "desktop" });
+  check(cleanHits.length === 0, "RND-10 对合法字号/圆角/50%/9999px/大胶囊/0s 过渡零误报", JSON.stringify(cleanHits));
+
+  // analyzeSnapshot 集成测试
+  const snapWithDomain = {
+    innerWidth: 1024,
+    innerHeight: 768,
+    overflow: [],
+    hidden: [],
+    fonts: { hasCjk: false, reference: { cjk: 40 }, stacks: [] },
+    styles: [],
+    domainSamples: [{ selector: "h2", fontSize: "17px", borderRadius: "0px", transitionDuration: "0s", transitionTimingFunction: "ease", width: 400, height: 30 }],
+  };
+  const agg = analyzeSnapshot(snapWithDomain, { width: 1024, file: "t.html", size: "tablet", colors: 20 });
+  check(agg.some((f) => f.gate === "RND-10"), "analyzeSnapshot 集成 RND-10 计算样式值域校验");
+}
+
 // ─────────────────────────── RND-5 · 截图非空 ───────────────────────────
 {
   const blank = checkScreenshot({ colors: 1 }, { minColors: 8, file: "a.html", size: "mobile", shot: "/tmp/m.png" });
@@ -452,11 +504,12 @@ const pageSnapshotOf = (name) => {
 
 // ─────────────────────────── 规则表 / 报告结构 ───────────────────────────
 {
-  check(RULES.length === 9, "规则表 9 条（RND-1..8 + RND-9 页面身份）");
-  check(JSON.stringify(RULES.map((r) => r.gate)) === JSON.stringify(["RND-1", "RND-2", "RND-3", "RND-4", "RND-5", "RND-6", "RND-7", "RND-8", "RND-9"]), "规则编号 RND-1..9 顺序完整");
-  check(new Set(RULES.map((r) => r.label)).size === 9, "9 条规则名互不重复");
+  check(RULES.length === 10, "规则表 10 条（RND-1..9 + RND-10 计算样式值域）");
+  check(JSON.stringify(RULES.map((r) => r.gate)) === JSON.stringify(["RND-1", "RND-2", "RND-3", "RND-4", "RND-5", "RND-6", "RND-7", "RND-8", "RND-9", "RND-10"]), "规则编号 RND-1..10 顺序完整");
+  check(new Set(RULES.map((r) => r.label)).size === 10, "10 条规则名互不重复");
+  check(JSON.stringify(SIZES.tablet) === JSON.stringify({ width: 1024, height: 768 }), "tablet 视口预设是 1024×768");
   check(JSON.stringify(SIZES.mobile) === JSON.stringify({ width: 375, height: 812 }), "375 视口预设是 375×812");
-  check(SIZES.desktop.width > SIZES.mobile.width, "desktop 比 mobile 宽");
+  check(SIZES.desktop.width > SIZES.tablet.width && SIZES.tablet.width > SIZES.mobile.width, "desktop > tablet > mobile");
 
   const report = buildReport({
     target: "page.html",

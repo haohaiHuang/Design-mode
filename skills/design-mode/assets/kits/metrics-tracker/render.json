@@ -1,0 +1,402 @@
+{
+  "tool": "design-render",
+  "version": "1.0",
+  "target": "skills/design-mode/assets/kits/metrics-tracker/slice.html",
+  "file": "skills/design-mode/assets/kits/metrics-tracker/slice.html",
+  "generatedAt": "2026-12-03T14:54:10.320Z",
+  "minColors": 8,
+  "sizes": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "shot": "/Users/huanghaohai/Desktop/Design-mode/skills/design-mode/assets/kits/metrics-tracker/desktop.png",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "colors": 1678,
+      "minColors": 8,
+      "elements": {
+        "checked": 106,
+        "overflow": [],
+        "hidden": []
+      },
+      "styles": [
+        {
+          "selector": "body",
+          "found": "body",
+          "fontSize": "13.5px",
+          "lineHeight": "20.25px",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 1440,
+          "height": 562
+        },
+        {
+          "selector": "h1",
+          "found": "h1",
+          "fontSize": "20px",
+          "lineHeight": "30px",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 243.95,
+          "height": 30
+        },
+        {
+          "selector": ".btn",
+          "found": ".btn",
+          "fontSize": "12.5px",
+          "lineHeight": "normal",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "6px",
+          "width": 70.17,
+          "height": 35
+        },
+        {
+          "selector": ".card",
+          "found": ".card",
+          "fontSize": "13.5px",
+          "lineHeight": "20.25px",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "8px",
+          "width": 339,
+          "height": 126.75
+        }
+      ],
+      "fonts": {
+        "hasCjk": true,
+        "reference": {
+          "cjk": 40,
+          "latin": 26.28
+        },
+        "stacks": [
+          {
+            "source": "body",
+            "families": [
+              {
+                "family": "IBM Plex Sans",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          },
+          {
+            "source": "h1",
+            "families": [
+              {
+                "family": "IBM Plex Sans",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          }
+        ]
+      },
+      "findings": [
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 1440×562",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop body"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 20px / line-height 30px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 243.95×30",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop h1"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 12.5px / line-height normal / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 70.17×35",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop .btn"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 8px / 339×126.75",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop .card"
+        }
+      ]
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "shot": "/Users/huanghaohai/Desktop/Design-mode/skills/design-mode/assets/kits/metrics-tracker/mobile.png",
+      "innerWidth": 375,
+      "innerHeight": 812,
+      "colors": 1548,
+      "minColors": 8,
+      "elements": {
+        "checked": 106,
+        "overflow": [],
+        "hidden": []
+      },
+      "styles": [
+        {
+          "selector": "body",
+          "found": "body",
+          "fontSize": "13.5px",
+          "lineHeight": "20.25px",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 375,
+          "height": 1295.25
+        },
+        {
+          "selector": "h1",
+          "found": "h1",
+          "fontSize": "20px",
+          "lineHeight": "30px",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "0px",
+          "width": 243.95,
+          "height": 30
+        },
+        {
+          "selector": ".btn",
+          "found": ".btn",
+          "fontSize": "12.5px",
+          "lineHeight": "normal",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "6px",
+          "width": 70.17,
+          "height": 35
+        },
+        {
+          "selector": ".card",
+          "found": ".card",
+          "fontSize": "13.5px",
+          "lineHeight": "20.25px",
+          "color": "rgb(22, 27, 34)",
+          "fontFamily": "\"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif",
+          "borderRadius": "8px",
+          "width": 327,
+          "height": 126.75
+        }
+      ],
+      "fonts": {
+        "hasCjk": true,
+        "reference": {
+          "cjk": 40,
+          "latin": 26.28
+        },
+        "stacks": [
+          {
+            "source": "body",
+            "families": [
+              {
+                "family": "IBM Plex Sans",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          },
+          {
+            "source": "h1",
+            "families": [
+              {
+                "family": "IBM Plex Sans",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "Source Han Sans SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "PingFang SC",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              },
+              {
+                "family": "sans-serif",
+                "cjk": 40,
+                "latin": 26.28,
+                "check": true
+              }
+            ]
+          }
+        ]
+      },
+      "findings": [
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 375×1295.25",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile body"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 20px / line-height 30px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 243.95×30",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile h1"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 12.5px / line-height normal / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 70.17×35",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile .btn"
+        },
+        {
+          "gate": "RND-8",
+          "rule": "render-computed-snapshot",
+          "severity": "info",
+          "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 8px / 327×126.75",
+          "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile .card"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 1440×562",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop body"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 20px / line-height 30px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 243.95×30",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop h1"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 12.5px / line-height normal / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 70.17×35",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop .btn"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 8px / 339×126.75",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @desktop .card"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 375×1295.25",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile body"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 20px / line-height 30px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 0px / 243.95×30",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile h1"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 12.5px / line-height normal / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 6px / 70.17×35",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile .btn"
+    },
+    {
+      "gate": "RND-8",
+      "rule": "render-computed-snapshot",
+      "severity": "info",
+      "message": "font-size 13.5px / line-height 20.25px / color rgb(22, 27, 34) / font-family \"IBM Plex Sans\", \"Source Han Sans SC\", \"PingFang SC\", sans-serif / radius 8px / 327×126.75",
+      "location": "skills/design-mode/assets/kits/metrics-tracker/slice.html @mobile .card"
+    }
+  ],
+  "bySeverity": {
+    "error": 0,
+    "warn": 0,
+    "info": 8
+  },
+  "verdict": "PASS — 仅 🔵 info，只记不拦",
+  "hygiene": {
+    "pid": 12851,
+    "pidGone": true,
+    "portFree": true,
+    "leftovers": [],
+    "reason": "close"
+  },
+  "identity": null
+}

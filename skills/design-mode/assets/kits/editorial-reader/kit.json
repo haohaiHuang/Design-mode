@@ -1,0 +1,22 @@
+{
+  "id": "editorial-reader",
+  "name": "长文 / 博客 / 文档与 HTML 报告",
+  "summary": "暖纸衬线阅读版心（62ch）+ 左侧章节树 + Callout 与代码块规范 + 右侧大纲锚点，适合文章、技术文档、周刊与单页 HTML 报告。",
+  "triggers": ["docs", "文档", "文章", "博客", "blog", "排版", "阅读", "杂志", "周刊", "报告", "html报告", "知识库"],
+  "defaultBucket": "warmpaper",
+  "compatibleBuckets": ["warmpaper", "editorial", "minimal"],
+  "density": "relaxed",
+  "layout": {
+    "treeWidth": "220px",
+    "articleMeasure": "62ch",
+    "tocWidth": "180px",
+    "maxContentWidth": "1160px"
+  },
+  "requiredStates": ["populated", "callout", "code-block", "focus-visible"],
+  "antiPatterns": [
+    "禁止正文行宽超过 72ch 造成扫读困难",
+    "禁止中文长文混用没有 CJK 回退的纯拉丁衬线导致系统字体丑陋回退",
+    "禁止所有提示框用同一单色（Info/Warning 须有语义区分）"
+  ],
+  "sourceBasis": ["kami-spec", "tw93-blog"]
+}

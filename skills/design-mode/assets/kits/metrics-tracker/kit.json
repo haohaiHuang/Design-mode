@@ -1,0 +1,22 @@
+{
+  "id": "metrics-tracker",
+  "name": "数据统计 / 追踪面板",
+  "summary": "时间筛选条 + 克制 KPI 带 + 比例直方图 + 等宽数字明细表，既适合 App 内统计视图也适合产品监控看板。",
+  "triggers": ["dashboard", "仪表盘", "看板", "数据", "统计", "tracker", "记录", "分析", "metrics", "analytics", "财务", "监控"],
+  "defaultBucket": "dataviz",
+  "compatibleBuckets": ["dataviz", "minimal", "darktech"],
+  "density": "compact",
+  "layout": {
+    "headerHeight": "52px",
+    "kpiColumns": "4",
+    "maxContentWidth": "1440px",
+    "tableRowHeight": "40px"
+  },
+  "requiredStates": ["populated", "loading", "empty", "error", "focus-visible"],
+  "antiPatterns": [
+    "禁止在 KPI 卡片里硬塞装饰性迷你折线图或环形进度条",
+    "禁止图表弧长/柱高与文字标签读数不一致，或用无意义渐变填充图表面积",
+    "禁止数字列左对齐或混用不等宽字体"
+  ],
+  "sourceBasis": ["saasui-dashboard", "boardui"]
+}

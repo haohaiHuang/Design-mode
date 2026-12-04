@@ -31,6 +31,8 @@
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
+import { KIT_IDS } from "./kits.mjs";
+import { BUCKETS } from "./design-tokens.mjs";
 
 const DS_TOOLS = ["design_audit", "design_contrast", "design_lookup", "design_route", "design_diversity", "design_quality", "design_search", "design_gap"];
 const BARE_DOC_NAMES = ["ui-quickfix.md", "workflow.md", "SKILL.md", "registry.md", "poster-compositions.md"];
@@ -135,6 +137,166 @@ function numericSets(text) {
 }
 
 /**
+ * Vibe Coding 轻量契约核对（VS-1..VS-4）：针对 .design/SPEC.md
+ *   VS-1 行数 ≤ 40 且 4 个核心小节齐全
+ *   VS-2 套件 ID（6 套之一）与风格桶名合法
+ *   VS-3 文中引用的 Token 文件与组件路径在工作区磁盘真实存在
+ *   VS-4 §4 状态覆盖位置非空
+ */
+function runVibeSpecChecks({ specDir, specFile, projectDir }) {
+  const findings = [];
+  const workspaceRoot = projectDir || dirname(specDir);
+
+  if (!existsSync(specFile) || !statSync(specFile).isFile()) {
+    return [
+      {
+        gate: "VS-1",
+        rule: "spec-missing",
+        severity: "error",
+        message: `未找到轻量契约文件：${specFile}`,
+        location: "SPEC.md",
+      },
+    ];
+  }
+
+  const raw = readIfFile(specFile) || "";
+  const lines = raw.replace(/\r\n/g, "\n").trimEnd().split("\n");
+
+  // ---------- VS-1: 行数预算 ≤ 40 + 4 核心小节齐全 ----------
+  if (lines.length > 40) {
+    findings.push({
+      gate: "VS-1",
+      rule: "spec-line-budget",
+      severity: "error",
+      message: `SPEC.md 共 ${lines.length} 行，超出 ≤40 行预算（保持轻量契约，避免膨胀回长文档）`,
+      location: "SPEC.md",
+    });
+  }
+  const headings = lines.filter((l) => /^#{1,4}\s+/.test(l)).join("\n");
+  const requiredSections = [
+    { label: "产品核心流与视图清单", re: /产品核心流|视图清单/ },
+    { label: "选用套件与桶皮肤", re: /选用套件|套件与桶/ },
+    { label: "样式 / Token 落盘路径", re: /样式\s*\/\s*Token|样式.*落盘|Token\s*落盘/i },
+    { label: "关键交互与五态覆盖位置", re: /关键交互|五态覆盖/ },
+  ];
+  const missingSections = requiredSections.filter((s) => !s.re.test(headings)).map((s) => s.label);
+  if (missingSections.length) {
+    findings.push({
+      gate: "VS-1",
+      rule: "spec-sections-missing",
+      severity: "error",
+      message: `SPEC.md 缺少核心小节：${missingSections.join("、")}`,
+      location: "SPEC.md",
+    });
+  }
+
+  // ---------- VS-2: 套件 ID（6 套之一）与风格桶名合法 ----------
+  const kitMatch = raw.match(/^\s*[-*]?\s*(?:\*\*)?套件(?:\*\*)?\s*[:：]\s*(.+)$/im);
+  const kitRaw = (kitMatch?.[1] ?? "").trim();
+  const kitClean = kitRaw.replace(/[`*]/g, "").trim();
+  const kitId = !kitRaw || /<[^>]+>/.test(kitRaw) ? "" : (kitClean.match(/[a-z0-9-]+/i)?.[0]?.toLowerCase() ?? "");
+  if (!KIT_IDS.includes(kitId)) {
+    findings.push({
+      gate: "VS-2",
+      rule: "spec-invalid-kit",
+      severity: "error",
+      message: `套件 ID 非法或未填写：${kitRaw || "(缺失)"}（合法值：${KIT_IDS.join(", ")}）`,
+      location: "SPEC.md",
+    });
+  }
+
+  const bucketMatch = raw.match(/^\s*[-*]?\s*(?:\*\*)?桶(?:皮肤)?(?:\*\*)?\s*[:：]\s*(.+)$/im);
+  const bucketRaw = (bucketMatch?.[1] ?? "").trim();
+  const bucketClean = bucketRaw.replace(/[`*]/g, "").trim();
+  const bucketId = !bucketRaw || /<[^>]+>/.test(bucketRaw) ? "" : (bucketClean.match(/[a-z0-9-]+/i)?.[0]?.toLowerCase() ?? "");
+  if (!BUCKETS.includes(bucketId)) {
+    findings.push({
+      gate: "VS-2",
+      rule: "spec-invalid-bucket",
+      severity: "error",
+      message: `风格桶名非法或未填写：${bucketRaw || "(缺失)"}（合法值：${BUCKETS.join(", ")}）`,
+      location: "SPEC.md",
+    });
+  }
+
+  // ---------- VS-3: 文中引用的 Token 文件与组件路径在工作区磁盘真实存在 ----------
+  const tokenLine = raw.match(/^\s*[-*]?\s*(?:\*\*)?Token\s*文件(?:\*\*)?\s*[:：]\s*(.+)$/im)?.[1] ?? "";
+  const FILE_PATH_RE =
+    /(?:^|[\s`"'(\[：:、,，])((?:\.{1,2}\/)?[A-Za-z0-9_@.-]+(?:\/[A-Za-z0-9_.@\[\]-]+)*\.(?:css|scss|sass|less|js|mjs|cjs|jsx|ts|tsx|vue|svelte|html|htm|json|astro|mdx))(?::[A-Za-z0-9_$-]+)?(?=$|[\s`"'）)\],，、。；;：:])/g;
+  const extractPaths = (text) => {
+    const out = [];
+    for (const m of String(text).matchAll(FILE_PATH_RE)) {
+      const idx = m.index ?? 0;
+      const prefix = String(text).slice(Math.max(0, idx - 8), idx + m[0].indexOf(m[1]));
+      if (/https?:\/\/$/i.test(prefix)) continue;
+      const clean = m[1].replace(/^\.\//, "");
+      if (clean === "SPEC.md" || clean === ".design/SPEC.md" || clean === "DECISION.md") continue;
+      out.push(clean);
+    }
+    return [...new Set(out)];
+  };
+
+  if (!tokenLine || /<[^>]+>/.test(tokenLine) || extractPaths(tokenLine).length === 0) {
+    findings.push({
+      gate: "VS-3",
+      rule: "spec-token-path-missing",
+      severity: "error",
+      message: "§3 未填写有效的 Token 落盘文件路径",
+      location: "SPEC.md",
+    });
+  }
+
+  for (const rel of extractPaths(raw)) {
+    const abs = join(workspaceRoot, rel);
+    if (!existsSync(abs)) {
+      findings.push({
+        gate: "VS-3",
+        rule: "spec-path-missing",
+        severity: "error",
+        message: `引用的工作区路径不存在：\`${rel}\`（在 ${workspaceRoot} 下未找到）`,
+        location: rel,
+      });
+    }
+  }
+
+  // ---------- VS-4: §4 状态覆盖位置非空 ----------
+  const sec4Start = raw.search(/^#{1,4}\s*(?:4[.、\s]+)?.*(?:关键交互|五态覆盖)/m);
+  if (sec4Start >= 0) {
+    const firstNl = raw.indexOf("\n", sec4Start);
+    const afterHead = firstNl >= 0 ? raw.slice(firstNl + 1) : "";
+    const nextHeading = afterHead.search(/^#{1,4}\s+/m);
+    const sec4Text = nextHeading >= 0 ? afterHead.slice(0, nextHeading) : afterHead;
+    const sec4Body = sec4Text
+      .split("\n")
+      .map((l) => l.trim())
+      .filter((l) => l && !/^<!--/.test(l));
+    const isEmptyVal = (val) => {
+      const cleaned = val
+        .replace(/`([^`]*)`/g, "$1")
+        .replace(/[（(][^）)]*[）)]/g, "")
+        .replace(/[*_\s]/g, "");
+      return !cleaned || /^<[^>]+>$/.test(cleaned) || /^(?:—|-|无|待定|tbd|todo|none)$/i.test(cleaned);
+    };
+    const invalidLines = sec4Body.filter((line) => {
+      const m = line.match(/^\s*[-*]?\s*(?:\*\*[^*]+\*\*|[^：:\n]+?)\s*[:：]\s*(.*)$/);
+      const val = m ? m[1] : line.replace(/^[-*]\s*/, "");
+      return isEmptyVal(val);
+    });
+    if (sec4Body.length === 0 || invalidLines.length > 0) {
+      findings.push({
+        gate: "VS-4",
+        rule: "spec-states-empty",
+        severity: "error",
+        message: "§4 关键交互与五态覆盖位置为空或仍含未填写占位符",
+        location: "SPEC.md",
+      });
+    }
+  }
+
+  return findings;
+}
+
+/**
  * @param {{designsDir: string, projectDir?: string}} opts
  * @returns {Array<{gate:string, rule:string, severity:string, message:string, location:string}>}
  */
@@ -151,6 +313,17 @@ export function runHandoffChecks(opts = {}) {
         location: String(designsDir || ""),
       },
     ];
+  }
+  const isSpecFile = statSync(designsDir).isFile() && basename(designsDir) === "SPEC.md";
+  const specDir = isSpecFile ? dirname(designsDir) : designsDir;
+  const hasSpec = isSpecFile || existsSync(join(specDir, "SPEC.md"));
+  const hasDecision = !isSpecFile && existsSync(join(specDir, "DECISION.md"));
+  if (isSpecFile || basename(specDir) === ".design" || (hasSpec && !hasDecision)) {
+    return runVibeSpecChecks({
+      specDir,
+      specFile: isSpecFile ? designsDir : join(specDir, "SPEC.md"),
+      projectDir: opts.projectDir,
+    });
   }
   const root = dirname(designsDir);
   const projectDir = opts.projectDir || join(root, "project");

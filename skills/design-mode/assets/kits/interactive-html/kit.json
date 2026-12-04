@@ -1,0 +1,21 @@
+{
+  "id": "interactive-html",
+  "name": "单页 HTML 工具 / AI 微应用",
+  "summary": "零侧栏聚焦工作区：精简顶栏 + 参数控制区 + 实时预览/输出画布，适合单文件 HTML 工具、AI 对话生成器与可视化试验场。",
+  "triggers": ["html", "tool", "工具", "小工具", "生成器", "计算器", "playground", "ai", "chat", "对话", "微应用", "单页", "表单"],
+  "defaultBucket": "minimal",
+  "compatibleBuckets": ["minimal", "darktech", "editorial"],
+  "density": "comfortable",
+  "layout": {
+    "maxContentWidth": "1080px",
+    "controlPaneWidth": "360px",
+    "headerHeight": "56px"
+  },
+  "requiredStates": ["populated", "empty", "error", "copy-feedback", "focus-visible"],
+  "antiPatterns": [
+    "禁止为了凑页面长度在交互工具下方硬塞营销 FAQ 和三栏广告卡片",
+    "禁止单文件 HTML 工具依赖必须联网才能跑的外部运行时脚本而不提供本地降级",
+    "禁止输入与结果区没有明确的视觉分割和复制/导出快捷动作"
+  ],
+  "sourceBasis": ["refero-design", "21st-dev"]
+}

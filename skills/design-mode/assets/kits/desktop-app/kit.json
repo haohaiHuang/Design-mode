@@ -1,0 +1,22 @@
+{
+  "id": "desktop-app",
+  "name": "桌面 / Mac 客户端应用",
+  "summary": "窗口标题栏 + 固定 236px 侧栏 + 居中工具主区 + 右侧检查器，适合 macOS 原生风、Electron/Tauri 工具与本地效率软件。",
+  "triggers": ["mac", "macos", "desktop", "桌面", "electron", "tauri", "swiftui", "client", "客户端", "软件", "workbench", "工作台"],
+  "defaultBucket": "darktech",
+  "compatibleBuckets": ["darktech", "minimal", "warmpaper"],
+  "density": "comfortable",
+  "layout": {
+    "sidebarWidth": "236px",
+    "toolbarHeight": "48px",
+    "inspectorWidth": "300px",
+    "maxContentWidth": "1200px"
+  },
+  "requiredStates": ["populated", "selected-item", "loading", "empty", "focus-visible"],
+  "antiPatterns": [
+    "禁止在桌面应用里混入网页营销页的 Hero 大横幅和页脚导航",
+    "禁止依赖厚重投影区分窗口层级，用三阶表面色差 + 1px 发丝边实现原生质感",
+    "禁止缺少快捷键提示与超长文件名省略处理"
+  ],
+  "sourceBasis": ["linear-dark", "ghostty"]
+}
