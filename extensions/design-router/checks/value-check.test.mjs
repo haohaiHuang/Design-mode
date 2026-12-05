@@ -14,7 +14,8 @@
  * 口径：只走 CLI 边界（spawnSync + stdout + 退出码），不 import tools/ 内部实现。
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -99,5 +100,67 @@ check(dir.out.includes(`${REL}:14 → 13.7px`), "V-4 目录输入命中同一批
 
 const again = run(OFF);
 check(again.out === off.out, "V-4 同输入两次输出字节相同（确定性）");
+
+// ───────────────────────── V-5：减动效复位豁免（正/反例）─────────────────────────
+{
+  const tmp = mkdtempSync(join(tmpdir(), "vc-reduced-"));
+  try {
+    const okCss = join(tmp, "reduced-ok.css");
+    writeFileSync(
+      okCss,
+      [
+        ".btn { transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1); }",
+        ".reset { transition-duration: 0.01ms !important; }",
+        "@media (prefers-reduced-motion: reduce) {",
+        "  *, *::before, *::after {",
+        "    animation-duration: 0.01ms !important;",
+        "    transition-duration: 0.01ms !important;",
+        "    transition: opacity 1ms ease;",
+        "  }",
+        "}",
+      ].join("\n"),
+    );
+    const okRes = run(okCss);
+    check(okRes.code === 0, `V-5 合法减动效复位（prefers-reduced-motion: reduce + 0.01ms）退出码 0（实际 ${okRes.code}）`);
+    check(okRes.out.startsWith("✅"), "V-5 合法减动效复位零越界");
+
+    const badCss = join(tmp, "reduced-bad.css");
+    writeFileSync(
+      badCss,
+      [
+        "@media (prefers-reduced-motion: reduce) {",
+        "  * { transition-duration: 0.01ms !important; }",
+        "}",
+        "@media (prefers-reduced-motion: no-preference) {",
+        "  .card { transition: opacity 400ms ease-in; }",
+        "}",
+        ".slow { transition-duration: 0.5ms; }",
+      ].join("\n"),
+    );
+    const badRes = run(badCss);
+    check(badRes.code === 1, `V-5 块外及 no-preference 越界时长仍报 FAIL（实际 ${badRes.code}）`);
+    check(badRes.out.includes("400ms") && badRes.out.includes("ease-in"), "V-5 仍检出 no-preference 块内的 400ms 与 ease-in");
+    check(badRes.out.includes("0.5ms"), "V-5 仍检出 >0.1ms 的越界时长 0.5ms");
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// ───────────────────────── V-6：check.mjs --json 输出契约 ─────────────────────────
+{
+  const jOff = run("--json", OFF);
+  check(jOff.code === 1, `V-6 check --json 有越界退出码 1（实际 ${jOff.code}）`);
+  const parsed = JSON.parse(jOff.out);
+  check(
+    parsed.tool === "check" && parsed.code === 1 && Array.isArray(parsed.findings) && parsed.findings.length === 10 && parsed.text === off.out,
+    "V-6 check --json 输出 { tool, code, findings, text } 且 text 与文本模式逐字节一致",
+  );
+  const jClean = run(CLEAN, "--json");
+  const parsedClean = JSON.parse(jClean.out);
+  check(
+    jClean.code === 0 && parsedClean.tool === "check" && parsedClean.code === 0 && parsedClean.findings.length === 0 && parsedClean.text === clean.out,
+    "V-6 check --json 合法产物退出码 0、findings=[] 且 text 一致",
+  );
+}
 
 process.exit(failed ? 1 : 0);

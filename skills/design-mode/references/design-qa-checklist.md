@@ -14,6 +14,7 @@
 - [ ] 所有可交互控件有 `:focus-visible` 焦点环（不被 `outline: none` 吞掉）与 `accessible name`
 - [ ] 弹窗 / 抽屉支持 `Esc` 关闭，且触发元素和关闭后焦点归位合理
 - [ ] 移动端（`375px`）触控目标高度/宽度合理、宽表格包裹在 `overflow-x: auto` 内，整页无横向滚动
+- [ ] 移动端（`375px`）禁止 KPI/数字列使用 `text-overflow: ellipsis` 截断关键数值（数字完整展示并配 `tabular-nums`）；顶栏/工具栏短按钮与链接加 `white-space: nowrap; flex-shrink: 0` 防止折成两行
 
 ## 3. 真实感与克制（Anti-Slop）
 - [ ] 无 `Lorem ipsum` / `Acme` / `User A` 等玩具占位词，无编造的虚荣增长徽章

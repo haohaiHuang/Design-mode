@@ -3,10 +3,11 @@
 import { cli, need } from "./cli.mjs";
 import { runCheck } from "./core.mjs";
 
-const usage = "node tools/check.mjs <file|dir>";
+const usage = "node tools/check.mjs <file|dir> [--json]";
 
 cli({
   name: "check",
   usage,
+  supportsJson: true,
   run: (pos) => runCheck({ target: need(pos, 0, usage, "<file|dir>") }),
 });

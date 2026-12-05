@@ -7,7 +7,7 @@
  *
  * 运行: node checks/contrast.test.mjs
  */
-import { parseColor, wcagContrast } from "../../../tools/lib/contrast.mjs";
+import { parseColor, wcagContrast, runContrastChecks, runNonTextContrastChecks } from "../../../tools/lib/contrast.mjs";
 
 let failed = 0;
 const check = (ok, label) => {
@@ -44,6 +44,50 @@ check(hex("hsl(0 100% 50%)") === "#FF0000", "hsl() 仍可解析");
 check(hex("not-a-color") === null, "非法色值返回 null");
 check(hex("oklch(0% 0 0)") === "#000000", "oklch 下界 = #000000");
 check(hex("oklch(100% 0 0)") === "#FFFFFF", "oklch 上界 = #FFFFFF");
+
+// ── 跨文件变量聚合（tokens.css + main.css）─────────────────────────────────
+{
+  const okFiles = [
+    { path: "tokens.css", kind: "css", content: ":root { --bg: #FFFFFF; --fg: #111111; }\n" },
+    { path: "main.css", kind: "css", content: "body { background-color: var(--bg); color: var(--fg); }\n" },
+  ];
+  const okOut = runContrastChecks(okFiles);
+  check(okOut.length === 0, "跨文件合法配对（tokens.css + main.css）不误报 contrast-unverifiable");
+
+  const badFiles = [
+    { path: "tokens.css", kind: "css", content: ":root { --bg: #FFFFFF; --muted: #AAAAAA; }\n" },
+    { path: "main.css", kind: "css", content: ".sub { background-color: var(--bg); color: var(--muted); }\n" },
+  ];
+  const badOut = runContrastChecks(badFiles);
+  check(
+    badOut.some((f) => f.gate === "40" && f.rule === "contrast-fail" && f.severity === "error"),
+    "跨文件低对比度配对真能检出 gate 40 contrast-fail（不退化成 unverifiable）",
+  );
+  check(
+    !badOut.some((f) => f.rule === "contrast-unverifiable"),
+    "跨文件变量已解析后不再报 contrast-unverifiable",
+  );
+
+  const themeFiles = [
+    { path: "tokens.css", kind: "css", content: "@theme { --color-bg: #0F172A; --color-fg: #1E293B; }\n" },
+    { path: "main.css", kind: "css", content: ".panel { background: var(--color-bg); color: var(--color-fg); }\n" },
+  ];
+  const themeOut = runContrastChecks(themeFiles);
+  check(
+    themeOut.some((f) => f.gate === "40" && f.rule === "contrast-fail"),
+    "@theme 跨文件变量也能解析并检出对比度违规",
+  );
+
+  const nonTextFiles = [
+    { path: "tokens.css", kind: "css", content: ":root { --bg: #0F172A; --border: #1E293B; --surface: #141E30; }\n" },
+    { path: "main.css", kind: "css", content: "input { background: var(--surface); border: 1px solid var(--border); }\n" },
+  ];
+  const nonTextOut = runNonTextContrastChecks(nonTextFiles);
+  check(
+    nonTextOut.some((f) => f.gate === "DR-6" && f.rule === "nontext-contrast-control"),
+    "runNonTextContrastChecks 支持跨文件变量（tokens.css + main.css）",
+  );
+}
 
 console.log(failed ? `\n❌ ${failed} 条失败` : "\n✅ 全部通过");
 process.exit(failed ? 1 : 0);

@@ -27,6 +27,9 @@ import {
   checkFirstScreen,
   checkComputedStyles,
   checkComputedDomain,
+  checkNumericTruncation,
+  checkShortButtonWrap,
+  checkEsmFileHint,
   checkScreenshot,
   checkPageIdentity,
   analyzeSnapshot,
@@ -369,6 +372,70 @@ const stack = (source, families) => ({ source, families });
   check(agg.some((f) => f.gate === "RND-10"), "analyzeSnapshot 集成 RND-10 计算样式值域校验");
 }
 
+// ─────────────────────────── RND-11 · 移动端数值截断 / 短按钮折行 / ESM file:// ───────────────────────────
+{
+  const kpiBad = [
+    { selector: ".kpi-val", className: "kpi-val", text: "4.81M / 18.2%", textOverflow: "ellipsis", scrollWidth: 132, clientWidth: 86, fontVariantNumeric: "tabular-nums" },
+    { selector: "span", className: "", text: "$12,480.00", textOverflow: "ellipsis", scrollWidth: 110, clientWidth: 72, fontVariantNumeric: "normal" },
+  ];
+  const truncHits = checkNumericTruncation(kpiBad, { file: "dash.html", size: "mobile" });
+  check(truncHits.length === 2, `RND-11 检出 2 条 KPI/数字 ellipsis 截断风险（实际 ${truncHits.length}）`);
+  check(truncHits.every((f) => f.gate === "RND-11" && f.rule === "render-numeric-truncation" && f.severity === "warn"), "RND-11 数值截断为 warn 档");
+
+  const truncClean = checkNumericTruncation([
+    { selector: "h3.card-title", className: "card-title", text: "2026 年度设计趋势总结与最佳实践长标题", textOverflow: "ellipsis", scrollWidth: 320, clientWidth: 180, fontVariantNumeric: "normal" },
+    { selector: ".kpi-val", className: "kpi-val", text: "4.81M / 18.2%", textOverflow: "ellipsis", scrollWidth: 86, clientWidth: 86, fontVariantNumeric: "tabular-nums" },
+    { selector: ".metric", className: "metric", text: "98.4%", textOverflow: "clip", scrollWidth: 100, clientWidth: 60, fontVariantNumeric: "tabular-nums" },
+  ]);
+  check(truncClean.length === 0, "RND-11 对长文字标题有意 ellipsis 与未溢出数字零误报", JSON.stringify(truncClean));
+
+  const btnHits = checkShortButtonWrap(
+    [
+      { selector: "header button.cta", text: "立即预约", height: 52, contentHeight: 40, lineHeight: 20, whiteSpace: "normal", flexDirection: "row", hasBr: false },
+      { selector: "nav a.action", text: "Sign Out", height: 48, lineHeight: 20, whiteSpace: "normal", flexDirection: "row", hasBr: false },
+    ],
+    { file: "app.html", size: "mobile" },
+  );
+  check(btnHits.length === 2, `RND-11 检出 2 条顶栏短按钮折行（实际 ${btnHits.length}）`);
+  check(btnHits.every((f) => f.gate === "RND-11" && f.rule === "render-button-wrap" && f.severity === "warn" && /white-space:\s*nowrap/.test(f.message)), "RND-11 短按钮折行提示补充 nowrap + flex-shrink: 0");
+
+  const btnClean = checkShortButtonWrap([
+    { selector: "header button.cta", text: "立即预约", height: 40, contentHeight: 20, lineHeight: 20, whiteSpace: "normal", flexDirection: "row", hasBr: false },
+    { selector: "header button.nowrap", text: "立即预约", height: 44, contentHeight: 40, lineHeight: 20, whiteSpace: "nowrap", flexDirection: "row", hasBr: false },
+    { selector: "nav a.tab", text: "首页", height: 48, contentHeight: 44, lineHeight: 18, whiteSpace: "normal", flexDirection: "column", hasBr: false },
+    { selector: "header a.long", text: "这是一个超过八个字的长链接文案", height: 48, contentHeight: 40, lineHeight: 20, whiteSpace: "normal", flexDirection: "row", hasBr: false },
+  ]);
+  check(btnClean.length === 0, "RND-11 对单行带 padding 按钮 / nowrap / column 纵向 tab / >8 字链接零误报", JSON.stringify(btnClean));
+
+  const esmHit = checkEsmFileHint({ isFileUrl: true, hasModuleScript: true, elementsChecked: 5, textHead: "" }, { file: "index.html", size: "desktop" });
+  check(
+    esmHit.length === 1 && esmHit[0].rule === "render-esm-file-empty" && esmHit[0].message.includes("ES Module 页面请通过本地 HTTP 服务核对，或预置首屏静态内容"),
+    "RND-11 对 file:// + <script type=module> 空渲染补充 HTTP/预置静态内容提示",
+  );
+  check(
+    checkEsmFileHint({ isFileUrl: false, hasModuleScript: true, elementsChecked: 5, textHead: "" }).length === 0 &&
+    checkEsmFileHint({ isFileUrl: true, hasModuleScript: true, elementsChecked: 40, textHead: "已预置的首屏内容" }).length === 0,
+    "RND-11 对 http:// 目标与已预置首屏静态内容的 file:// 页面零误报",
+  );
+
+  const agg11 = analyzeSnapshot(
+    {
+      innerWidth: 375,
+      innerHeight: 812,
+      elementsChecked: 4,
+      textHead: "",
+      overflow: [],
+      hidden: [],
+      fonts: { hasCjk: false, reference: { cjk: 40 }, stacks: [] },
+      styles: [],
+      truncations: kpiBad.slice(0, 1),
+      wrappedButtons: [{ selector: "header button", text: "新建", contentHeight: 40, lineHeight: 20, whiteSpace: "normal" }],
+    },
+    { width: 375, file: "index.html", size: "mobile", colors: 20, isFileUrl: true, hasModuleScript: true },
+  );
+  check(agg11.filter((f) => f.gate === "RND-11").length === 3, "analyzeSnapshot 集成 RND-11 截断 + 折行 + ESM 提示");
+}
+
 // ─────────────────────────── RND-5 · 截图非空 ───────────────────────────
 {
   const blank = checkScreenshot({ colors: 1 }, { minColors: 8, file: "a.html", size: "mobile", shot: "/tmp/m.png" });
@@ -504,9 +571,9 @@ const pageSnapshotOf = (name) => {
 
 // ─────────────────────────── 规则表 / 报告结构 ───────────────────────────
 {
-  check(RULES.length === 10, "规则表 10 条（RND-1..9 + RND-10 计算样式值域）");
-  check(JSON.stringify(RULES.map((r) => r.gate)) === JSON.stringify(["RND-1", "RND-2", "RND-3", "RND-4", "RND-5", "RND-6", "RND-7", "RND-8", "RND-9", "RND-10"]), "规则编号 RND-1..10 顺序完整");
-  check(new Set(RULES.map((r) => r.label)).size === 10, "10 条规则名互不重复");
+  check(RULES.length === 11, "规则表 11 条（RND-1..10 + RND-11 局部截断与折行）");
+  check(JSON.stringify(RULES.map((r) => r.gate)) === JSON.stringify(["RND-1", "RND-2", "RND-3", "RND-4", "RND-5", "RND-6", "RND-7", "RND-8", "RND-9", "RND-10", "RND-11"]), "规则编号 RND-1..11 顺序完整");
+  check(new Set(RULES.map((r) => r.label)).size === 11, "11 条规则名互不重复");
   check(JSON.stringify(SIZES.tablet) === JSON.stringify({ width: 1024, height: 768 }), "tablet 视口预设是 1024×768");
   check(JSON.stringify(SIZES.mobile) === JSON.stringify({ width: 375, height: 812 }), "375 视口预设是 375×812");
   check(SIZES.desktop.width > SIZES.tablet.width && SIZES.tablet.width > SIZES.mobile.width, "desktop > tablet > mobile");

@@ -50,6 +50,12 @@ function outsideOf(c        , scanned             , byBase                     )
 export function runLayoutChecks(files             )            {
   const findings            = [];
   const isPage = files.some((f) => f.kind === "html" || /\.html?$/.test(f.path));
+  const isCssFile = (f) => f.kind === "css" || /\.(css|scss|less)$/i.test(f.path);
+  const projectCss = files.filter(isCssFile).map((f) => f.content).join("\n");
+  const allCssText = [
+    projectCss,
+    ...files.filter((f) => f.kind === "html").map((f) => extractCss(pageText(f), f.path, f.kind) ?? ""),
+  ].join("\n");
   const vars = collectCssVars(files);
   // 扫单文件时看不到 @import / <link> 进来的样式：链式令牌会被误判成「未定义」（真机 F1 报告：
   // a.html 单扫报 --space-* 未定义，浏览器实测正常）。依赖未纳入扫描集 → 不判变量，避免假警报。
@@ -163,8 +169,8 @@ export function runLayoutChecks(files             )            {
       }
     }
 
-    // ---- gate 34: 缺 overflow-x: clip（页面级，含外链样式表）----
-    if (f.kind === "html" && !/overflow-x\s*:\s*clip/i.test(pageText(f))) {
+    // ---- gate 34: 缺 overflow-x: clip（页面级，含外链样式表与同工程 CSS）----
+    if (f.kind === "html" && !/overflow-x\s*:\s*clip/i.test(`${pageText(f)}\n${projectCss}`)) {
       findings.push({
         gate: "34",
         rule: "missing-overflow-x-clip",
@@ -190,10 +196,16 @@ export function runLayoutChecks(files             )            {
       }
     }
 
-    // ---- gate 51: display 标题缺 overflow-wrap（页面级，含外链样式表）----
+    // ---- gate 51: display 标题缺 overflow-wrap（页面/工程级，含外链与同工程样式表）----
     const pageC = f.kind === "html" ? pageText(f) : c;
-    const hasDisplayHead = /(h1|hero|display|title)[\w-]*\s*[,{]/i.test(pageC);
-    if (hasDisplayHead && !/overflow-wrap\s*:\s*anywhere/.test(pageC)) {
+    const isHtmlOrCss = f.kind === "html" || isCssFile(f);
+    const extractedOtherCss = isHtmlOrCss ? "" : (extractCss(c, f.path, f.kind) ?? "");
+    const hasDisplayHead = isHtmlOrCss
+      ? /(h1|hero|display|title)[\w-]*\s*[,{]/i.test(pageC)
+      : /(h1|hero|display|title)[\w-]*\s*[,{]/i.test(extractedOtherCss) ||
+        /<h1\b|<[^>]*\b(?:class|className)\s*=\s*["'][^"']*(?:hero|display|title)/i.test(c);
+    const wrapScope = f.kind === "html" ? `${pageC}\n${projectCss}` : `${pageC}\n${allCssText}`;
+    if (hasDisplayHead && !/overflow-wrap\s*:\s*anywhere/i.test(wrapScope)) {
       findings.push({
         gate: "51",
         rule: "missing-overflow-wrap",
@@ -271,8 +283,15 @@ export function runLayoutChecks(files             )            {
       const raw = f.content || "";
       const heroBlock = raw.match(/<(section|div|header)[^>]*(?:class|id)\s*=\s*["'][^"']*(?:hero|banner|masthead)[^"']*["'][^>]*>([\s\S]{0,4000}?)<\/(?:section|div|header)>/i);
       if (heroBlock) {
-        const body = heroBlock[2]
-          .replace(/<(style|script)[\s\S]*?<\/\1>/gi, " ")
+        // 剥离交互控件（表单/按钮/选择器/导航/标签）与非可见块，避免把找桩表单、筛选芯片算入 Hero 叙事词数
+        let cleaned = heroBlock[2];
+        const STRIP_CONTROLS = /<(style|script|svg|form|nav|button|select|label|textarea|datalist)\b[^>]*>[\s\S]*?<\/\1>/gi;
+        let prev;
+        do {
+          prev = cleaned;
+          cleaned = cleaned.replace(STRIP_CONTROLS, " ");
+        } while (cleaned !== prev);
+        const body = cleaned
           .replace(/<[^>]+>/g, " ")
           .replace(/&[a-z#0-9]+;/gi, " ");
         const words = body.trim().split(/\s+/).filter(Boolean);

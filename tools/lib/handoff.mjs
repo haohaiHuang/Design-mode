@@ -30,7 +30,7 @@
  */
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
-import { join, dirname, basename } from "node:path";
+import { join, dirname, basename, resolve } from "node:path";
 import { KIT_IDS } from "./kits.mjs";
 import { BUCKETS } from "./design-tokens.mjs";
 
@@ -296,6 +296,18 @@ function runVibeSpecChecks({ specDir, specFile, projectDir }) {
   return findings;
 }
 
+/** 向上探测包含 designs/ 的工作区根，避免传入 designs/<slug> 子目录时 designs/<slug>/... 被重复拼接 */
+function detectWorkspaceRoot(designsDir) {
+  let cur = resolve(designsDir);
+  for (let i = 0; i < 4; i++) {
+    if (basename(cur) === "designs") return dirname(cur);
+    const parent = dirname(cur);
+    if (!parent || parent === cur) break;
+    cur = parent;
+  }
+  return dirname(designsDir);
+}
+
 /**
  * @param {{designsDir: string, projectDir?: string}} opts
  * @returns {Array<{gate:string, rule:string, severity:string, message:string, location:string}>}
@@ -325,7 +337,7 @@ export function runHandoffChecks(opts = {}) {
       projectDir: opts.projectDir,
     });
   }
-  const root = dirname(designsDir);
+  const root = detectWorkspaceRoot(designsDir);
   const projectDir = opts.projectDir || join(root, "project");
   const files = walk(designsDir);
   const docs = files.filter((f) => f.endsWith(".md"));

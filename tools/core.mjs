@@ -41,8 +41,8 @@ const DATA = join(HERE, "data");
 export { TOKEN_BUCKETS };
 
 /** 成功返回：texts 数组逐块对应 pi 的 content[] */
-function ok(texts, details = {}, code = 0) {
-  return { texts: Array.isArray(texts) ? texts : [texts], details, code };
+function ok(texts, details = {}, code = 0, extra = {}) {
+  return { texts: Array.isArray(texts) ? texts : [texts], details, code, ...extra };
 }
 /** 失败返回：isError 让 pi 侧标红，code 给 CLI 当退出码 */
 function fail(text, details = {}, code = 1) {
@@ -693,7 +693,8 @@ export function runAudit({ target, cwd }) {
   // details 只保留原先那三个键：多一个键就算输出变了（parity 快照逐字段比对）
   return ok([text, `\n扫描 ${paths.length} 个文件：${paths.slice(0, 8).join(", ")}${paths.length > 8 ? " …" : ""}`],
     { files: paths.length, findings: findings.length, cwd },
-    errors > 0 ? 1 : 0);
+    errors > 0 ? 1 : 0,
+    { findings: kept });
 }
 
 export function runContrast({ target }) {
@@ -701,12 +702,12 @@ export function runContrast({ target }) {
   if (error) return fail(error);
   const findings = runContrastChecks(files);
   if (findings.length === 0) {
-    return ok("✅ 未检出低于 4.5:1 的显式 color/background 配对（或无可配对声明，需人工核对继承链）。", { files: paths.length });
+    return ok("✅ 未检出低于 4.5:1 的显式 color/background 配对（或无可配对声明，需人工核对继承链）。", { files: paths.length }, 0, { findings });
   }
   const lines = [`检出 ${findings.length} 项对比度问题：`, ""];
   for (const f of findings) lines.push(`${SEV_ICON(f.severity)} [gate ${f.gate}] ${f.message}  ${f.location}`);
   const errors = findings.filter((f) => f.severity === "error").length;
-  return ok(lines.join("\n"), { files: paths.length }, errors > 0 ? 1 : 0);
+  return ok(lines.join("\n"), { files: paths.length }, errors > 0 ? 1 : 0, { findings });
 }
 
 /**
@@ -726,7 +727,7 @@ export function runCheck({ target }) {
   };
   if (findings.length === 0) {
     const zeros = GROUP_META.map((g) => `${g.label} 0`).join(" / ");
-    return ok(`✅ 值域内：0 处越界（${zeros}），扫描 ${paths.length} 个文件`, { files: paths.length, findings: 0 });
+    return ok(`✅ 值域内：0 处越界（${zeros}），扫描 ${paths.length} 个文件`, { files: paths.length, findings: 0 }, 0, { findings });
   }
 
   const lines = [];
@@ -743,7 +744,7 @@ export function runCheck({ target }) {
   }
   lines.push(`共 ${findings.length} 处越界（${counts.join(" / ")}）`);
   lines.push(`扫描 ${paths.length} 个文件`);
-  return ok(lines.join("\n"), { files: paths.length, findings: findings.length }, 1);
+  return ok(lines.join("\n"), { files: paths.length, findings: findings.length }, 1, { findings });
 }
 
 export function runHandoff({ target, project }) {
@@ -752,7 +753,7 @@ export function runHandoff({ target, project }) {
     projectDir: project ? resolve(String(project)) : undefined,
   });
   if (findings.length === 0) {
-    return ok("✅ 交付物自洽：引用路径可达、文书与原型数值无冲突、对比度可复算、验收命令已标归属。", { findings: 0 });
+    return ok("✅ 交付物自洽：引用路径可达、文书与原型数值无冲突、对比度可复算、验收命令已标归属。", { findings: 0 }, 0, { findings });
   }
   const errs = findings.filter((f) => f.severity === "error").length;
   const lines = [`检出 ${findings.length} 项交付物一致性问题（error ${errs}）：`, ""];
@@ -765,7 +766,7 @@ export function runHandoff({ target, project }) {
       ? "⚠️ 有 error：**先修完再交付**（文书与原型必须一致，否则开发会写出与原型相反的实现）。"
       : "⚠️ 无 error 级，但 warn 项要在交付说明里交代清楚。",
   );
-  return ok(lines.join("\n"), { findings: findings.length, errors: errs }, errs > 0 ? 1 : 0);
+  return ok(lines.join("\n"), { findings: findings.length, errors: errs }, errs > 0 ? 1 : 0, { findings });
 }
 
 export async function runStudy({ url, signal }) {

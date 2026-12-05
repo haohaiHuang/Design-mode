@@ -224,7 +224,7 @@ export default function (pi: ExtensionAPI) {
     name: "design_contrast",
     label: "Design Contrast",
     description:
-      "对目标 CSS/HTML 计算 color/background 配对对比度（WCAG 2.1 为主 + APCA 近似参考），含继承链配对（.card 背景 + .card h2 文字）。检出 <4.5:1 的文本对（大字/图标按 3:1 人工放宽）与 ink-on-ink（文字≈填充）。支持 hex/rgb/hsl/oklch/一层 CSS 变量。",
+      "对目标 CSS/HTML 计算 color/background 配对对比度（WCAG 2.1 为主 + APCA 近似参考），含跨文件 CSS 变量聚合与继承链配对（.card 背景 + .card h2 文字）。检出 <4.5:1 的文本对（大字/图标按 3:1 人工放宽）与 ink-on-ink（文字≈填充）。支持 hex/rgb/hsl/oklch/一层 CSS 变量。",
     parameters: Type.Object({
       target: Type.String({ description: "CSS/HTML 文件或目录路径" }),
     }),
@@ -240,7 +240,7 @@ export default function (pi: ExtensionAPI) {
     name: "design_handoff_check",
     label: "Design Handoff Check",
     description:
-      "交付物一致性机械核对（只读不改）：支持 designs/（HC-1~HC-9：引用路径、文书 vs 原型数值、对比度复算、工具归属、证据新鲜度、未定义令牌、验收自洽、实现映射表）以及 Vibe Coding 轻量契约 .design/SPEC.md（VS-1~VS-4：≤40 行与 4 小节、6 套件与桶名合法、引用磁盘路径真实存在、五态覆盖非空）。**何时跑：声明交付完成（转开发/收尾）之前；有 error 级就先修。**",
+      "交付物一致性机械核对（只读不改）：支持 designs/ 或 designs/<slug> 子目录向上探测工作区根（HC-1~HC-9：引用路径、文书 vs 原型数值、对比度复算、工具归属、证据新鲜度、未定义令牌、验收自洽、实现映射表）以及 Vibe Coding 轻量契约 .design/SPEC.md（VS-1~VS-4：≤40 行与 4 小节、6 套件与桶名合法、引用磁盘路径真实存在、五态覆盖非空）。**何时跑：声明交付完成（转开发/收尾）之前；有 error 级就先修。**",
     parameters: Type.Object({
       target: Type.String({ description: "designs 或 .design 目录绝对路径（工作区根的 designs/ 或 .design/）" }),
       project: Type.Optional(Type.String({ description: "原项目/工作区目录（designs/ 默认取同级 project/；.design/ 默认取上级目录），用于解析令牌与路径可达性" })),

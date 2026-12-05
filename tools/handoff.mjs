@@ -3,10 +3,11 @@
 import { cli, need } from "./cli.mjs";
 import { runHandoff } from "./core.mjs";
 
-const usage = "node tools/handoff.mjs <designs 或 .design 目录> [--project <原项目目录>]";
+const usage = "node tools/handoff.mjs <designs 或 .design 目录> [--project <原项目目录>] [--json]";
 cli({
   name: "handoff",
   usage,
   flags: ["project"],
+  supportsJson: true,
   run: (pos, opts) => runHandoff({ target: need(pos, 0, usage, "<designs 或 .design 目录>"), project: opts.project }),
 });

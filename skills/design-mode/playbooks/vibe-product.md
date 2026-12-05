@@ -1,4 +1,4 @@
-# vibe-product — Vibe Coding 前端产品设计（3.1 主路径）
+# vibe-product — Vibe Coding 前端产品设计（3.2 主路径）
 
 **何时**：存在前端源码工程且用户意图是“直接做/改产品”（涵盖从零新建 HTML / CSS / React / Next.js / Vue / Tailwind 网页或客户端 App，以及**既有页面的视觉/组件改版**）。
 **落点**：直接写入或修改项目源码（`src/` / `app/` / `index.html` 等），并在工作区根生成轻量契约 `.design/SPEC.md`（≤40 行，替代漫长前置审批）。**仅当**用户显式要求「不动源码、只出评审原型」或无前端源码工程时 → 切 `fix-existing.md` / `component-tweak.md` / `greenfield-page.md`（落 `designs/<slug>/`）。
@@ -18,7 +18,7 @@
    - **五态必齐**：数据容器/表单一次写全 `populated` / `loading`（匹配高度骨架）/ `empty`（原因 + CTA）/ `error`（保留现场 + 重试）/ `focus-visible`。
 6. **实时校验与多轮微调**：
    - 跑代码扫描：`design_audit` + `design_contrast` + `node tools/check.mjs <目标目录>`（值域 0 越界、🔴 error 必须清零）。
-   - 跑真实渲染：`design-render <file|http://localhost:PORT> --size desktop,tablet,mobile --json`（`RND-1..10` 全过、0 横向溢出、计算样式值域 0 越界；命令与参数见 `tools.md`）。无浏览器时如实标「未渲染核对」。
+   - 跑真实渲染：`design-render <file|http://localhost:PORT> --size desktop,tablet,mobile --json`（`RND-1..11` 全过、0 横向溢出、计算样式值域 0 越界、移动端无数字截断与短按钮折行；命令与参数见 `tools.md`）。原生 `<script type="module">` 应用应在 `index.html` 预置首屏初始 `populated` 骨架/数据，或走本地 HTTP 服务跑 `design-render`。无浏览器时如实标「未渲染核对」。
    - 视觉核对与止损：对照套件 `anchor.*.png` 做无打分 4 维审视（方向保真 / 信息密度 / AI 味残留 / 克制度）。**单轮内「机器/评审报错 → 模型自修」最多 2 轮**（第 3 轮前停下问用户，铁律 13）；**用户主动发起的多轮口语化审美/需求微调不受 2 轮限制**，模糊反馈按 `ui-quickfix.md` 速查表直译为工程参数。
 
 ## `.design/SPEC.md` 标准模板（≤40 行）

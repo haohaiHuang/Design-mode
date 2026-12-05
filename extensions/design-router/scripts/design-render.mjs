@@ -48,6 +48,7 @@ export const RULES = Object.freeze([
   { gate: "RND-8", label: "计算样式快照" },
   { gate: "RND-9", label: "页面身份（拦截页/迁移页）" },
   { gate: "RND-10", label: "计算样式值域" },
+  { gate: "RND-11", label: "局部截断与折行" },
 ]);
 
 const ICON = { error: "❌", warn: "⚠️", info: "ℹ️" };
@@ -401,7 +402,7 @@ export function checkComputedDomain(samples, { file = "-", size = "-" } = {}) {
       const timings = splitTop(s.transitionTimingFunction);
       for (let i = 0; i < durs.length; i++) {
         const ms = parseDurationMs(durs[i]);
-        if (ms === null || ms <= 0) continue;
+        if (ms === null || ms <= 0.1) continue;
         const roundedMs = round(ms);
         if (!DURATION_DOMAIN_OK.has(roundedMs)) {
           issues.add(`transition-duration ${durs[i]} (${roundedMs}ms)`);
@@ -426,9 +427,94 @@ export function checkComputedDomain(samples, { file = "-", size = "-" } = {}) {
   return out;
 }
 
-/** 一张截图 + 一份快照 → 该视口的全部 finding（RND-2/4/5/6/7/8/10） */
+// ─────────────────────────── RND-11 · 移动端数值截断 / 短按钮折行 / ESM file:// ───────────────────────────
+/**
+ * 纯函数：含数字/KPI 语义的节点（.metric/.ratio/.kpi* / tabular-nums 或纯数字比例文本）
+ * 若同时存在 text-overflow: ellipsis 且 scrollWidth > clientWidth + 1，报出截断风险（warn）。
+ * 长文字标题允许有意 ellipsis（design-qa-checklist 要求），故不误报。
+ */
+export function checkNumericTruncation(items, { file = "-", size = "-" } = {}) {
+  const out = [];
+  for (const item of items ?? []) {
+    if (String(item.textOverflow ?? "").trim().toLowerCase() !== "ellipsis") continue;
+    if (!(Number(item.scrollWidth) > Number(item.clientWidth) + 1)) continue;
+    const sel = String(item.selector || item.tag || "(element)");
+    const cls = String(item.className || "");
+    const text = String(item.text || "").trim();
+    const hasKpiHint =
+      /(?:metric|ratio|kpi|tabular)/i.test(`${sel} ${cls}`) ||
+      String(item.fontVariantNumeric || "").includes("tabular-nums");
+    const digits = (text.match(/\d/g) || []).length;
+    const nonSpace = text.replace(/\s+/g, "").length;
+    const cjkChars = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    const isNumericDominant =
+      digits > 0 &&
+      nonSpace > 0 &&
+      cjkChars <= 5 &&
+      (digits / nonSpace >= 0.35 || /^[\s\d.,+%$¥€£/·:—–-]+(?:\s*[A-Za-z%kKmMbB]{1,4})?$/.test(text));
+    if (!hasKpiHint && !isNumericDominant) continue;
+    out.push({
+      gate: "RND-11",
+      rule: "render-numeric-truncation",
+      severity: "warn",
+      message: `KPI/数字节点 ${sel}（「${text.slice(0, 30)}」）存在 text-overflow: ellipsis 且内容溢出（scrollWidth ${item.scrollWidth} > clientWidth ${item.clientWidth}）→ 关键数字可能被截断为省略号，取消 ellipsis 或放宽列宽并配 tabular-nums`,
+      location: `${file} @${size} ${sel}`,
+    });
+  }
+  return out;
+}
+
+/**
+ * 纯函数：顶栏/工具栏短文本按钮或链接（文本 ≤ 8 字且无换行意图）若渲染内容高度跨越多行
+ * （height > lineHeight * 1.8），提示补充 white-space: nowrap; flex-shrink: 0（warn）。
+ */
+export function checkShortButtonWrap(items, { file = "-", size = "-" } = {}) {
+  const out = [];
+  for (const btn of items ?? []) {
+    const text = String(btn.text || "").trim();
+    const len = [...text].length;
+    if (len === 0 || len > 8) continue;
+    if (btn.hasBr) continue;
+    if (String(btn.whiteSpace || "").toLowerCase() === "nowrap") continue;
+    if (/column/i.test(String(btn.flexDirection || ""))) continue;
+    const lh = Number(btn.lineHeight);
+    const h = btn.contentHeight != null ? Number(btn.contentHeight) : Number(btn.height);
+    if (!Number.isFinite(lh) || lh <= 0 || !Number.isFinite(h)) continue;
+    if (h > lh * 1.8) {
+      const sel = String(btn.selector || btn.tag || "button");
+      out.push({
+        gate: "RND-11",
+        rule: "render-button-wrap",
+        severity: "warn",
+        message: `顶栏/工具栏短按钮 ${sel}（「${text}」）内容高度 ${round(h)}px > 1.8× 行高（${round(lh)}px），疑似被挤压折行 → 补充 white-space: nowrap; flex-shrink: 0`,
+        location: `${file} @${size} ${sel}`,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * 纯函数：file:// 目标且含 <script type="module"> 时，若渲染元素极少或主内容为空，
+ * 补充清晰提示（warn）。
+ */
+export function checkEsmFileHint({ isFileUrl = false, hasModuleScript = false, elementsChecked = 0, textHead = "" } = {}, { file = "-", size = "-" } = {}) {
+  if (!isFileUrl || !hasModuleScript) return [];
+  if (Number(elementsChecked) > 12 && String(textHead ?? "").trim().length > 0) return [];
+  return [
+    {
+      gate: "RND-11",
+      rule: "render-esm-file-empty",
+      severity: "warn",
+      message: `file:// 目标含 <script type="module"> 且渲染元素极少或主内容为空（${elementsChecked} 元素）→ ES Module 页面请通过本地 HTTP 服务核对，或预置首屏静态内容`,
+      location: `${file} @${size}`,
+    },
+  ];
+}
+
+/** 一张截图 + 一份快照 → 该视口的全部 finding（RND-2/4/5/6/7/8/10/11） */
 export function analyzeSnapshot(snapshot = {}, meta = {}) {
-  const { width, file = "-", size = "-", colors, minColors = MIN_COLORS, shot } = meta;
+  const { width, file = "-", size = "-", colors, minColors = MIN_COLORS, shot, isFileUrl = false, hasModuleScript = false } = meta;
   return [
     ...checkViewport(snapshot, { width, file, size }),
     ...checkOverflow(snapshot.overflow, { width, file, size }),
@@ -437,6 +523,9 @@ export function analyzeSnapshot(snapshot = {}, meta = {}) {
     ...checkScreenshot({ colors }, { minColors, file, size, shot }),
     ...checkComputedStyles(snapshot.styles, { file, size }),
     ...checkComputedDomain(snapshot.domainSamples, { file, size }),
+    ...checkNumericTruncation(snapshot.truncations, { file, size }),
+    ...checkShortButtonWrap(snapshot.wrappedButtons, { file, size }),
+    ...checkEsmFileHint({ isFileUrl, hasModuleScript, elementsChecked: snapshot.elementsChecked, textHead: snapshot.textHead }, { file, size }),
   ];
 }
 
@@ -529,11 +618,28 @@ const PAGE_SNAPSHOT = `(() => {
   const all = Array.from(document.querySelectorAll("*"));
   const overflow = [];
   const hidden = [];
+  const truncations = [];
   for (const el of all) {
     const cs = getComputedStyle(el);
     if (cs.display === "none") continue;
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) continue;
+
+    if (cs.visibility !== "hidden" && cs.textOverflow === "ellipsis" && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) {
+      const txt = String(el.innerText || el.textContent || "").replace(/\\s+/g, " ").trim();
+      if (txt) {
+        truncations.push({
+          selector: selectorOf(el),
+          className: String(el.getAttribute("class") || ""),
+          text: txt.slice(0, 60),
+          textOverflow: cs.textOverflow,
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          fontVariantNumeric: cs.fontVariantNumeric,
+          childCount: el.children.length,
+        });
+      }
+    }
 
     if (rect.right > iw + 1) {
       const ancestors = [];
@@ -672,6 +778,34 @@ const PAGE_SNAPSHOT = `(() => {
     if (domainSamples.length >= 30) break;
   }
 
+  const TOPBAR_SEL = 'header, nav, [role="banner"], [role="toolbar"], .topbar, .navbar, .header, .toolbar, [class*="topbar"], [class*="toolbar"], [class*="navbar"]';
+  const wrappedButtons = [];
+  for (const el of document.querySelectorAll('button, a, [role="button"]')) {
+    if (!el.closest(TOPBAR_SEL)) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    const txt = String(el.innerText || el.textContent || "").replace(/\\s+/g, " ").trim();
+    if (!txt || Array.from(txt).length > 8) continue;
+    const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const borderY = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    const contentHeight = round(Math.max(0, rect.height - padY - borderY));
+    const fs = parseFloat(cs.fontSize) || 14;
+    const lh = parseFloat(cs.lineHeight) || round(fs * 1.2);
+    wrappedButtons.push({
+      selector: selectorOf(el),
+      tag: el.tagName.toLowerCase(),
+      text: txt,
+      height: round(rect.height),
+      contentHeight,
+      lineHeight: round(lh),
+      whiteSpace: cs.whiteSpace,
+      flexDirection: cs.flexDirection,
+      hasBr: /<br\\b/i.test(el.innerHTML),
+    });
+  }
+
   const bodyText = String((document.body && document.body.innerText) || "");
   const hasCjk = /[\\u4e00-\\u9fff]/.test(bodyText);
   return {
@@ -683,6 +817,8 @@ const PAGE_SNAPSHOT = `(() => {
     fonts: { hasCjk, reference, stacks },
     styles,
     domainSamples,
+    truncations,
+    wrappedButtons,
     title: String(document.title || ""),
     textHead: bodyText.slice(0, 240),
   };
@@ -776,7 +912,16 @@ export async function runRender(options = {}) {
         decodeError = e;
       }
 
-      const findings = analyzeSnapshot(snapshot, { width: size.width, file, size: size.name, colors, minColors, shot });
+      const findings = analyzeSnapshot(snapshot, {
+        width: size.width,
+        file,
+        size: size.name,
+        colors,
+        minColors,
+        shot,
+        isFileUrl: /^file:/i.test(url),
+        hasModuleScript: /<script\b[^>]*\btype\s*=\s*["']?module["']?/i.test(sourceText ?? ""),
+      });
       if (decodeError) {
         findings.push({
           gate: "RND-5",
@@ -832,7 +977,7 @@ function printUsage() {
   console.log("  --json                  额外写 <out>/render.json（每张图带 innerWidth / 颜色数 / 元素清单；命中假页面时只写命中措辞与「无截图」）");
   console.log("  --min-colors <n>        RND-5 颜色数阈值（默认 8，判据是严格大于）");
   console.log("  --allow-skip            无浏览器时退出 0（默认 2）");
-  console.log("  --selftest              用 fixtures/ 的六个页面自检 RND-1..10（要浏览器）");
+  console.log("  --selftest              用 fixtures/ 的六个页面自检 RND-1..11（要浏览器）");
   console.log("规则: " + RULES.map((r) => `${r.gate} ${r.label}`).join(" · "));
   console.log("退出码: 0 无 error / 1 有 error / 2 跳过（SKIP: no browser (RND-0)）");
 }

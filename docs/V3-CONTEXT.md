@@ -93,3 +93,24 @@
    - `extensions/design-router/checks/kits.test.mjs` 新增内联 JS 语法/离线无 CDN/SVG/反假数据、`render.json` 与 `anchor.{desktop,mobile}.png` 完整性断言（单文件 146 断言）。
    - `/tmp/` 临时工程完成 PM 端到端全链路实跑（`kit.mjs` → `tokens.mjs` → `.design/SPEC.md` + `page.html` → `handoff.mjs` `VS-1..4` → `check.mjs` → `audit.mjs` → `design-render.mjs --size desktop,tablet,mobile` 全绿后已清理）。
    - `build-registry.mjs` 刷新 `registry.json` / `manifest.json`（110 条资源，9 个分支路由）；`run-tests.mjs` **26/26 个文件通过，共 1118 断言**。
+
+---
+
+## 6. Design-mode 3.2 加固记录（2026-12-05）
+
+### 已落地改造
+1. **P0 · 五处工具误报与盲区修复（`tools/lib/*`）**：
+   - `contrast.mjs`：`collectAllVars` 跨全量文件聚合 CSS 变量（`:root`/`html`/`body` + `@theme`），消除拆分 `tokens.css` + `main.css` 时的 `contrast-unverifiable` 误报并真检出跨文件对比度违规；
+   - `layout.mjs` & `cheat.mjs`：项目级 CSS 汇总判定 `gate 51` / `gate 34` / `CS-3` / `CS-7`，消除孤立扫描 `.js` 模板字符串或 JS 解构引发的误报；
+   - `layout.mjs` `gate 56`：统计 Hero 叙事词数前剥离 `<form>`/`<button>`/`<select>`/`<nav>`/`<label>` 等交互控件文本；
+   - `value-check.mjs`：豁免 `@media (prefers-reduced-motion: reduce)` 块内声明与 `ms <= 0.1` 减动效复位（如 `0.01ms !important`）；
+   - `handoff.mjs`：传入 `designs/<slug>` 子目录时向上探测包含 `designs/` 的工程根目录，避免路径重复拼接。
+2. **P1 · 移动端视觉门禁 `RND-11` 与规则同步**：
+   - `design-render.mjs` 新增 `RND-11`（KPI/数字节点 `ellipsis` 截断、顶栏短按钮折行、`file://` `<script type="module">` 空壳提示）并更新 `docs/SPEC.md` §6.3；
+   - 同步更新 `design-qa-checklist.md`（375px 自查条）、`vibe-product.md`（ESM 首屏静态骨架/HTTP 服务要求）、`fix-existing.md` / `component-tweak.md` / `tools.md`（只读模式下禁将 `--out` 指向工作区根 `.design-evidence/`）。
+3. **P2 · 上下文试错优化 & 原生 `--json`**：
+   - `tools.md` 补全全部 CLI 精确 Flags 与 `--json` 支持，明文禁止读取 `tools/*.mjs` 或 `extensions/` 源码试错用法；
+   - `tools/cli.mjs` 为 `audit.mjs`、`check.mjs`、`contrast.mjs`、`handoff.mjs` 统一原生支持 `--json`（输出 `{ tool, code, findings, text }`）。
+4. **版本、文档与盲测收口**：
+   - `build-registry.mjs` 升级 `extensionVersion: "3.2.0"`，同步更新 `README.md`、`README.zh.md`、`extensions/design-router/README.md`、`SKILL.md`、`MIRROR.md`；
+   - 全量单测 **26/26 文件、1161 断言**全绿，Chrome 真机 `--selftest` **89/89** 通过，3 路独立盲测会话（Vibe Coding + ESM / 只读 `designs/<slug>` 原型 / 独立审计官）全 PASS。

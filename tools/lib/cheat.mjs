@@ -6,6 +6,7 @@
  */
                                                      
 import { loc, grepLines, pageText } from "./types.mjs";
+import { extractCss } from "./motion.mjs";
 
 // 文本元素选择器判定：关键词必须是**独立的标签/类名 token**，且允许后代/子代组合。
 // 两处历史缺陷都在这条正则上：
@@ -19,9 +20,17 @@ function isTextSelector(sel        )          {
 
 export function runCheatChecks(files             )            {
   const findings            = [];
+  const isCssFile = (f) => f.kind === "css" || /\.(css|scss|less)$/i.test(f.path);
+  const projectCss = files.filter(isCssFile).map((f) => f.content).join("\n");
+  const allCssText = [
+    projectCss,
+    ...files.filter((f) => f.kind === "html").map((f) => extractCss(pageText(f), f.path, f.kind) ?? ""),
+  ].join("\n");
 
   for (const f of files) {
     const c = f.content;
+    const isHtmlOrCss = f.kind === "html" || isCssFile(f);
+    const scopeText = f.kind === "html" ? `${pageText(f)}\n${projectCss}` : `${pageText(f)}\n${allCssText}`;
 
     // ---- 1. 只用 .woff2（禁 .ttf/.otf）----
     for (const ln of grepLines(c, /\.(ttf|otf)(\?|["')]|$)/i)) {
@@ -48,8 +57,9 @@ export function runCheatChecks(files             )            {
       });
     }
 
-    // ---- 3. 缺 -webkit-font-smoothing: antialiased（根级一次性）----
-    if (/h[1-6]|body|\./i.test(c) && !/-webkit-font-smoothing\s*:\s*antialiased/i.test(pageText(f))) {
+    // ---- 3. 缺 -webkit-font-smoothing: antialiased（根级一次性，项目 CSS 汇总判定）----
+    const hasRootOrUi = isHtmlOrCss ? /h[1-6]|body|\./i.test(c) : /<(?:style|body|h[1-6])\b/i.test(c);
+    if (hasRootOrUi && !/-webkit-font-smoothing\s*:\s*antialiased/i.test(scopeText)) {
       findings.push({
         gate: "CS-3",
         rule: "missing-antialiased",
@@ -105,8 +115,12 @@ export function runCheatChecks(files             )            {
       }
     }
 
-    // ---- 7. 标题缺 text-wrap: balance ----
-    if (/h[1-6]|title|hero|display/i.test(c) && !/text-wrap\s*:\s*balance/i.test(pageText(f))) {
+    // ---- 7. 标题缺 text-wrap: balance（项目 CSS 汇总判定）----
+    const extractedCss = isHtmlOrCss ? "" : (extractCss(c, f.path, f.kind) ?? "");
+    const hasHeading = isHtmlOrCss
+      ? /h[1-6]|title|hero|display/i.test(c)
+      : /<h[1-6]\b/i.test(c) || /(h[1-6]|title|hero|display)[\w-]*\s*[,{]/i.test(extractedCss);
+    if (hasHeading && !/text-wrap\s*:\s*balance/i.test(scopeText)) {
       findings.push({
         gate: "CS-7",
         rule: "missing-text-wrap-balance",

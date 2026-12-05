@@ -127,6 +127,62 @@ function blockAt(lines, idx) {
 
 const shown = (raw, value) => (raw === value ? value : `${raw} = ${value}`);
 
+/** 标记处于 `@media (... prefers-reduced-motion: reduce)` 块内的行，用于豁免减动效复位声明 */
+function reducedMotionLineMask(text) {
+  const lines = text.split("\n");
+  const mask = new Array(lines.length).fill(false);
+  let lineIdx = 0;
+  let depth = 0;
+  let reducedDepth = -1;
+  let header = "";
+  let inQuote = null;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\n") {
+      if (reducedDepth !== -1) mask[lineIdx] = true;
+      lineIdx++;
+      header += " ";
+      continue;
+    }
+    if (inQuote) {
+      if (ch === "\\") {
+        i++;
+        continue;
+      }
+      if (ch === inQuote) inQuote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      inQuote = ch;
+      continue;
+    }
+    if (ch === "{") {
+      depth++;
+      if (reducedDepth === -1 && /@media\b[\s\S]*prefers-reduced-motion\s*:\s*reduce\b/i.test(header)) {
+        reducedDepth = depth;
+        mask[lineIdx] = true;
+      }
+      header = "";
+      continue;
+    }
+    if (ch === "}") {
+      if (reducedDepth !== -1) mask[lineIdx] = true;
+      if (reducedDepth === depth) reducedDepth = -1;
+      depth = Math.max(0, depth - 1);
+      header = "";
+      continue;
+    }
+    if (ch === ";") {
+      header = "";
+      continue;
+    }
+    if (reducedDepth !== -1) mask[lineIdx] = true;
+    header += ch;
+  }
+  return mask;
+}
+
 /**
  * @param {{path:string, content:string}[]} files 已去注释、行号保持原样的文件集
  * @returns {{group:"font"|"radius"|"motion", path:string, line:number, value:string}[]}
@@ -174,7 +230,9 @@ export function runValueChecks(files) {
     }
 
     // ---- 时长与曲线 ----
+    const reducedLines = reducedMotionLineMask(text);
     for (let i = 0; i < lines.length; i++) {
+      if (reducedLines[i]) continue; // 无障碍减动效块内声明合法豁免
       if (!/transition|animation/i.test(lines[i])) continue;
       for (const m of lines[i].matchAll(/(?:^|[;{\s])([a-z-]+)\s*:\s*([^;}"'\n]+)/gi)) {
         const prop = m[1].toLowerCase();
@@ -184,7 +242,7 @@ export function runValueChecks(files) {
         if (/var\(/i.test(value) || EXPR.test(value) || /^(none|inherit|initial|unset|revert)\b/i.test(value)) continue;
 
         const shorthand = prop === "transition" || prop === "animation";
-        let positive = false; // 有过 >0 的时长才算"真的在动"
+        let positive = false; // 有过 >0.1ms 的时长才算"真的在动"
         let sawEase = false;
 
         for (const seg of splitTop(value)) {
@@ -192,7 +250,7 @@ export function runValueChecks(files) {
           const durTokens = shorthand ? times.slice(0, 1) : times; // 简写段内首个 <time> 是时长，其后是 delay
           for (const t of durTokens) {
             const ms = t[2].toLowerCase() === "s" ? Number(t[1]) * 1000 : Number(t[1]);
-            if (ms === 0) continue;
+            if (ms <= 0.1) continue; // 0ms 与 <=0.1ms 减动效复位（如 0.01ms !important）合法豁免
             positive = true;
             if (!DUR_OK.has(ms)) add("motion", i + 1, `${ms}ms`);
           }

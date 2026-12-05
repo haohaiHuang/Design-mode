@@ -490,7 +490,7 @@ function main() {
 
   // design-mode 源指纹：技能树内容 sha256（取代原先嵌 git HEAD 的自指字段）
   const manifest = {
-    extensionVersion: "3.1.0",
+    extensionVersion: "3.2.0",
     // 转译自的上游版本基线（tools/lib/ 的 gate 号语义跟随此版本；上游更新需复核检查器，见 skill 的 MIRROR.md）
     hallmarkRuleVersion: "1.1.0",
     registryGenerated: output.generated,

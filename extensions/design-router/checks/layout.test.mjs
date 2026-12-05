@@ -109,6 +109,37 @@ const page = (css) => ({ path: "a.html", kind: "html", content: `<style>\n${css}
     gates(hero("<p>" + "这是一个很长的首屏文案".repeat(8) + "</p>"), "56").length === 1,
     "gate 56 对中文按字折算后仍生效",
   );
+  // P0.3：Hero 内交互控件（找桩表单/筛选芯片/导航/选择器/label）文本不计入 25 词上限
+  const heroWithControls = [
+    "<h1>Find fast chargers</h1><p>Real-time stalls.</p>",
+    "<nav><a href='#map'>Map View</a><a href='#list'>List View</a></nav>",
+    "<form><label>City<select><option>Shanghai Pudong New Area</option><option>Beijing Chaoyang</option><option>Shenzhen Nanshan</option></select></label>",
+    "<button type='button'>Supercharger 250kW</button><button type='button'>Available Now</button><button type='button'>Free Parking</button><button type='submit'>Search Nearby Stations</button></form>",
+  ].join("");
+  check(
+    gates(hero(heroWithControls), "56").length === 0,
+    "gate 56 剥离 <form>/<button>/<select>/<nav>/<label> 控件文本后不误报",
+  );
+}
+
+// ---- gate 51：项目级 CSS 汇总判定（不再孤立扫描 .js 模板字符串导致误报）----
+{
+  const projOk = runLayoutChecks([
+    { path: "styles.css", kind: "css", content: "html, body { overflow-x: clip; } h1, .hero-title { overflow-wrap: anywhere; }" },
+    { path: "app.js", kind: "other", content: "const tpl = `<style>h1, .hero { font-size: 32px; }</style><h1>Hi</h1>`; function f({ title, hero }) { return title; }" },
+  ]);
+  check(gates(projOk, "51").length === 0, "gate 51：同工程 .css 已声明 overflow-wrap: anywhere 时不报 .js");
+
+  const jsOnlyDestructure = runLayoutChecks([
+    { path: "utils.js", kind: "other", content: "export function render({ title, hero, display }) { return [title, hero, display]; }" },
+  ]);
+  check(gates(jsOnlyDestructure, "51").length === 0, "gate 51：纯 JS 解构 { title, hero } 不误报");
+
+  const projMissing = runLayoutChecks([
+    { path: "styles.css", kind: "css", content: "h1 { font-size: 32px; }" },
+    { path: "app.js", kind: "other", content: "const x = 1;" },
+  ]);
+  check(gates(projMissing, "51").length === 1, "gate 51：工程确无 overflow-wrap: anywhere 时仍在 CSS 报出");
 }
 
 process.exit(failed ? 1 : 0);

@@ -10,9 +10,10 @@
  *
  * 零副作用：只调用只读工具；fixture 写在系统临时目录并在结束时删除，不碰仓库也不碰产物目录。
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadTools } from "./pi-harness.mjs";
 
@@ -63,6 +64,33 @@ check(handoff.includes("[HC-1]"), "design_handoff_check 揪出不可达引用（
 check(handoff.includes("error 1"), "输出带 error 计数（先修再交付）");
 const handoffMissing = await run("design_handoff_check", { target: join(designs, "nope") });
 check(handoffMissing.includes("[HC-0]"), "designs 目录不存在报 HC-0，不静默假绿");
+
+// CLI --json 结构化契约（audit / contrast / handoff）
+{
+  const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+  const runCli = (script, args) =>
+    spawnSync(process.execPath, [join(repoRoot, "tools", script), ...args], { encoding: "utf8", cwd: repoRoot });
+  const badContrastFile = join(dir, "bad-contrast.html");
+  writeFileSync(badContrastFile, '<p style="color:#aaa;background:#fff">low</p>');
+  for (const [script, toolName, args, expectCode, expectFindings] of [
+    ["audit.mjs", "audit", ["--json", file], 1, true],
+    ["contrast.mjs", "contrast", [file, "--json"], 0, false],
+    ["contrast.mjs", "contrast", ["--json", badContrastFile], 1, true],
+    ["handoff.mjs", "handoff", ["--json", designs], 1, true],
+  ]) {
+    const res = runCli(script, args);
+    const j = JSON.parse(res.stdout);
+    check(
+      res.status === expectCode &&
+        j.tool === toolName &&
+        j.code === expectCode &&
+        Array.isArray(j.findings) &&
+        (expectFindings ? j.findings.length > 0 : j.findings.length === 0) &&
+        typeof j.text === "string",
+      `${script} --json 输出结构化 { tool, code, findings, text }（code=${res.status}, findings=${j.findings.length}）`,
+    );
+  }
+}
 rmSync(designs, { recursive: true, force: true });
 
 // design_tokens：环节 2 的取用入口（读 assets，失败会在这里炸）

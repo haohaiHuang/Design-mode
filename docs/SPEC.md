@@ -122,7 +122,8 @@ node scripts/design-render.mjs page.html [--size desktop,tablet,mobile] [--out s
 | RND-7 | 首屏透明态 | 首屏内 `opacity:0`/`visibility:hidden` 且无入场动画证据 | warn |
 | RND-8 | 计算样式快照 | 输出 `h1/.btn/.card/body` 的 font-size/line-height/color/font-family/radius/尺寸 | info |
 | RND-9 | 页面身份（拦截页/迁移页） | 截图前用 `checks/evidence.mjs` 的 `pageIdentity` 判 `title` + 正文开头：命中拦截页/迁移页 ⇒ 不截图，报告只留命中措辞与「无截图」 | error |
-| RND-10 | 计算样式值域 | 对可见典型控件抽检渲染后的 `fontSize` / `borderRadius` / 非零 `transitionDuration` / `transitionTimingFunction`，比对 `tools/lib/value-domain.mjs` 封闭值域（`0px` / `50%` / `9999px` / 超过半高大胶囊、`0s` 过渡、`transition-property:none` 豁免） | warn |
+| RND-10 | 计算样式值域 | 对可见典型控件抽检渲染后的 `fontSize` / `borderRadius` / 非零 `transitionDuration` / `transitionTimingFunction`，比对 `tools/lib/value-domain.mjs` 封闭值域（`0px` / `50%` / `9999px` / 超过半高大胶囊、`0s` / `≤0.1ms` 过渡、`transition-property:none` 豁免） | warn |
+| RND-11 | 局部截断与折行 | 数字/KPI 节点（`.metric`/`.ratio`/`.kpi*`/`tabular-nums` 或数字主导文本）含 `text-overflow: ellipsis` 且 `scrollWidth > clientWidth + 1`；顶栏/工具栏短按钮（≤8 字、无换行意图）内容高度 `> 1.8× lineHeight`；`file://` 含 `<script type="module">` 且渲染为空壳时补提示 | warn |
 
 **输出**：逐条 `✅/❌ 编号 规则 位置 → 现象 → 修完要达到的结果`，末尾 `verdict: PASS | PASS-WITH-WAIVER | BLOCK`；`--json` 写 `<out>/render.json`（含每张截图的 `innerWidth`、颜色数、元素清单）。
 

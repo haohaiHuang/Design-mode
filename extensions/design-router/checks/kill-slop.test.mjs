@@ -97,4 +97,28 @@ const ct = runContrastChecks([
 ]);
 check(ct.length === 2, `<style> 块与行内 style 同判（实际 ${ct.length} 条，修复前为 1）`);
 
+// ---- 回归：CS-3 / CS-7 项目级 CSS 汇总判定（同工程 .css 已声明时不误报 .js 与拆分的 .css）----
+{
+  const csProj = runCheatChecks([
+    { path: "base.css", kind: "css", content: "body { -webkit-font-smoothing: antialiased; } h1 { text-wrap: balance; }" },
+    { path: "cards.css", kind: "css", content: ".card-title { font-size: 16px; }" },
+    { path: "app.js", kind: "other", content: "const tpl = '<h1>Hi</h1>'; const obj = { title: 'a' }; console.log(obj.title);" },
+  ]);
+  check(!csProj.some((f) => f.gate === "CS-3"), "CS-3：同工程 .css 已声明 antialiased 时不误报其余 .css / .js");
+  check(!csProj.some((f) => f.gate === "CS-7"), "CS-7：同工程 .css 已声明 text-wrap: balance 时不误报其余 .css / .js");
+
+  const csMissing = runCheatChecks([
+    { path: "base.css", kind: "css", content: "body { color: #111; } h1 { font-size: 28px; }" },
+    { path: "utils.js", kind: "other", content: "export const pick = ({ title }) => title.trim();" },
+  ]);
+  check(
+    csMissing.some((f) => f.gate === "CS-3" && f.location === "base.css") && !csMissing.some((f) => f.location === "utils.js"),
+    "CS-3 缺失时仅报 CSS/HTML，不误报纯 JS 工具文件",
+  );
+  check(
+    csMissing.some((f) => f.gate === "CS-7" && f.location === "base.css") && !csMissing.some((f) => f.location === "utils.js"),
+    "CS-7 缺失时仅报 CSS/HTML，不误报纯 JS 工具文件",
+  );
+}
+
 process.exit(failed ? 1 : 0);

@@ -3,8 +3,10 @@
 import { cli, need } from "./cli.mjs";
 import { runAudit } from "./core.mjs";
 
+const usage = "node tools/audit.mjs <file|dir> [--json]";
 cli({
   name: "audit",
-  usage: "node tools/audit.mjs <file|dir>",
-  run: (pos) => runAudit({ target: need(pos, 0, "node tools/audit.mjs <file|dir>", "<file|dir>"), cwd: process.cwd() }),
+  usage,
+  supportsJson: true,
+  run: (pos) => runAudit({ target: need(pos, 0, usage, "<file|dir>"), cwd: process.cwd() }),
 });

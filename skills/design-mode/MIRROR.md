@@ -90,7 +90,7 @@ cd ~/.agents/skills/design-mode   && for f in $(cd references && find . -name '*
 | 层 | 版本标识 | 位置 |
 |---|---|---|
 | 本地活树 · 技能 | git（无 tag），HEAD 见 `git -C ~/.agents/skills/design-mode log -1` | `~/.agents/skills/design-mode`（`~/.pi/agent/skills/design-mode` 是软链） |
-| 本地活树 · 扩展 | `manifest.json: extensionVersion` = **3.1.0**（`build-registry.mjs` 是唯一真源） | `~/.pi/agent/extensions/design-router` |
+| 本地活树 · 扩展 | `manifest.json: extensionVersion` = **3.2.0**（`build-registry.mjs` 是唯一真源） | `~/.pi/agent/extensions/design-router` |
 | 仓库快照 | 无 tag（2026-12-03 从 my-pi-skills 拆出后重新起步） | `haohaiHuang/Design-mode`（PRIVATE） |
 | 上游参考 · hallmark | `1.1.0`，文件树指纹 `433efc61…`（非 git 仓） | 见 §一 |
 | 上游参考 · kill-ai-slop | 无上游副本，只有派生 `tools/lib/kill-slop.mjs` | 见 §二 |
@@ -99,6 +99,7 @@ cd ~/.agents/skills/design-mode   && for f in $(cd references && find . -name '*
 
 | 版本 | 内容 |
 |---|---|
+| v3.2.0（2026-12-05） | 修复 3.1.0 三会话盲测暴露的 5 处工具误报与盲区（`contrast.mjs` 跨文件变量聚合、`layout.mjs`/`cheat.mjs` 项目级 CSS 汇总判定 `gate 51`/`CS-3`/`CS-7`、`gate 56` 剥离交互控件、`value-check.mjs` 豁免 `prefers-reduced-motion: reduce` 与 `<=0.1ms` 复位、`handoff.mjs` 子目录 `designs/<slug>` 向上探测工作区根）；`design-render.mjs` 新增 `RND-11`（375px KPI/数字 `ellipsis` 截断、顶栏短按钮折行、`file://` + `<script type="module">` 空渲染提示），同步更新 `design-qa-checklist.md`/`vibe-product.md`/`fix-existing.md`/`component-tweak.md` 与 `SPEC.md` §6.3；`tools.md` 补全精确 Flags 与 `--json` 签名并禁止读源码试错，`cli.mjs` 为 `audit`/`check`/`contrast`/`handoff` 统一原生支持 `--json` |
 | v3.1.0（2026-12-03） | 面向产品经理与普通用户的三步升级：① 理顺 `vibe-product` 落 `src/` 与原型流 `designs/` 的二元分流（铁律 12/13 对齐）、补充 `ui-quickfix.md` 口语审美→工程参数映射与 `vibe-product.md` 产品结构对齐/40 行 `.design/SPEC.md` 模板；② 补齐 `tailwind-v4`/`shadcn` 栈适配、新增 `--tone balanced|expressive`、增强 `design-render.mjs`（`tablet` 1024px 视口与 `RND-10` 计算样式值域抽检）与 `.design/SPEC.md` `VS-1..4` 轻核对；③ 升级 6 套可交互离线黄金切片与视觉锚点图（修复中文标题 `text-wrap: balance` 断词） |
 | v3.0.0（2026-12-03） | 面向 Vibe Coding HTML 与 App 设计升级：新增 `playbooks/vibe-product.md` 主路径与内置 6 套 HTML/App UI 套件（`mobile-app` / `desktop-app` / `interactive-html` / `launch-page` / `editorial-reader` / `metrics-tracker`，含结构切片与预渲染桌面/移动锚点图）；新增 `design_kit` / `tools/kit.mjs`；`design_tokens` 支持 `tailwind-v4/tailwind-v3/shadcn/css` 栈适配、语义色与品牌主色自动对比度；修复 `runDiversity` 跨桶与 `dataviz` 计数 bug、补齐 `design_tokens` 的 `domain` 参数、消除 critic `Score /10` 冲突与悬空路径引用；跨平台分发同步零依赖 `tools/` |
 | v1.3.1（2026-12-03） | 去平台化（技能正文 45 处宿主耦合 → 剩 1 处抄录来源）；新增铁律 13 单轮止损 / 铁律 14 禁自评分；取消六轴自评分；`fix-existing` 改为现网证据优先 + 骨架识别；新增 gate 56 hero 正文 ≤25 词；`verdict-tiers.md` 删去漂移的 error gate 数量 |

@@ -171,7 +171,30 @@ function extractVars(css        )                      {
     if (!/^:root|^html|^body/.test(selector)) continue;
     for (const line of m[2].split(/[;\n]/)) {
       const vm = line.match(VAR_RE);
-      if (vm) vars.set(vm[1].trim(), vm[2].trim());
+      if (vm) vars.set(vm[1].trim().toLowerCase(), vm[2].trim());
+    }
+  }
+  return vars;
+}
+
+/** 跨全量扫描 files 聚合 CSS 变量（先收 :root/html/body，再补收 @theme 等声明，复刻 collectCssVars 思路） */
+function collectAllVars(files             )                      {
+  const vars = new Map                ();
+  for (const f of files) {
+    if (!/\.(css|scss|less|tsx|jsx|vue|html?)$/i.test(f.path)) continue;
+    const text = pageText(f);
+    const cssSource = extractCss(text, f.path, f.kind) ?? text;
+    for (const [k, v] of extractVars(cssSource)) {
+      if (!vars.has(k)) vars.set(k, v);
+    }
+  }
+  for (const f of files) {
+    if (!/\.(css|scss|less|tsx|jsx|vue|html?)$/i.test(f.path)) continue;
+    const text = pageText(f);
+    const cssSource = extractCss(text, f.path, f.kind) ?? text;
+    for (const m of cssSource.matchAll(/--([a-z0-9-]+)\s*:\s*([^;}]+)/gi)) {
+      const name = m[1].toLowerCase();
+      if (!vars.has(name)) vars.set(name, m[2].trim());
     }
   }
   return vars;
@@ -184,7 +207,8 @@ function resolveVar(value        , vars                     , depth = 0)        
   // 颜色配对都算不出来，只退化成"未能配对（变量未解析）"提示，属系统性假阴性。
   const m = value.match(/var\(\s*--([\w-]+)\s*(?:,\s*([^)]*))?\)/);
   if (!m) return value;
-  const defined = vars.has(m[1]) ? vars.get(m[1]) : m[2];
+  const key = m[1].toLowerCase();
+  const defined = vars.has(key) ? vars.get(key) : m[2];
   if (defined === undefined || defined === null) return value; // 无法解析，保持原样
   return resolveVar(value.replace(m[0], defined          ), vars, depth + 1);
 }
@@ -219,6 +243,7 @@ function isDescendantContext(parent        , child        )          {
 export function runContrastChecks(files             )            {
   const findings            = [];
   const TEXT_THRESHOLD = 4.5;
+  const globalVars = collectAllVars(files);
 
   for (const f of files) {
     if (!/\.(css|scss|less|tsx|jsx|vue|html?)$/i.test(f.path)) continue;
@@ -228,7 +253,7 @@ export function runContrastChecks(files             )            {
     // 此前只取 <style> 块 —— 同一组颜色写在 style="" 里会整条漏检（gate 40/41 是 🔴 档）。
     // 两者都提不到时退回全文（保持旧行为）。
     const cssSource = extractCss(c, f.path, f.kind) ?? c;
-    const vars = extractVars(cssSource);
+    const vars = new Map([...globalVars, ...extractVars(cssSource)]);
     const rules = extractRules(cssSource);
     let paired = 0;
     let fails = 0;
@@ -352,6 +377,7 @@ function pickPageBackground(rules                                       , vars  
 
 export function runNonTextContrastChecks(files             )            {
   const findings            = [];
+  const globalVars = collectAllVars(files);
   for (const f of files) {
     if (!/\.(css|scss|less|tsx|jsx|vue|html?)$/i.test(f.path)) continue;
     const text = pageText(f);
@@ -361,7 +387,7 @@ export function runNonTextContrastChecks(files             )            {
       if (blocks) cssSource = blocks;
     }
     const rules = extractRules(cssSource);
-    const vars = extractVars(cssSource);
+    const vars = new Map([...globalVars, ...extractVars(cssSource)]);
     const pageBg = pickPageBackground(rules, vars);
     if (!pageBg) continue; // 判不出页面底色就不判（宁缺勿滥）
 

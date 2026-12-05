@@ -336,6 +336,48 @@ writeFileSync(
 const VS_STATE = runHandoffChecks({ designsDir: dotDesign });
 check("VS-4 抓到五态覆盖位置为空或占位符", VS_STATE.some((f) => f.gate === "VS-4" && f.rule === "spec-states-empty" && f.severity === "error"));
 
+// ---- designs/<slug> 子目录传参向上探测工作区根 ----
+{
+  const subSlug = join(designs, "ev-charger");
+  mkdirSync(subSlug, { recursive: true });
+  writeFileSync(
+    join(subSlug, "reference-landing.html"),
+    '<!DOCTYPE html><html><style>:root{--paper:#f5f4ed;--ink:#0f1011}</style><body><div class="ok">ok</div></body></html>\n',
+  );
+  writeFileSync(
+    join(subSlug, "DECISION.md"),
+    [
+      "# DECISION.md",
+      "## 3. 约束集",
+      "- 调色板：`--paper:#f5f4ed`、`--ink:#0f1011`",
+      "- 正文对比度 `--paper` on `--ink` = 17.27:1",
+      "- 参考原型：`designs/ev-charger/reference-landing.html`",
+      "- 缺失文件：`designs/ev-charger/missing.md`",
+      "- 原项目样式：`project/styles/theme.css`",
+      "## 5. 开发交接规格",
+      "| 元素 | 语义角色 | 目标项目已有实现 | 等价实现 | 状态 | 证据 |",
+      "| --- | --- | --- | --- | --- | --- |",
+      "| 充电站卡片 | 指标卡 | — | .ok | default | designs/ev-charger/reference-landing.html:1 |",
+      "## 7. 开发交接提示词",
+      "验收：有 DSH 插件时跑 `design_audit project/`（本 Agent 的 DSH 工具，不是 shell 命令）。",
+    ].join("\n"),
+  );
+  const subRes = runHandoffChecks({ designsDir: subSlug });
+  check(
+    "designs/<slug> 子目录传参：designs/<slug>/... 与 project/... 路径不重复拼接，正常可达",
+    !subRes.some((f) => f.rule === "ref-unreachable" && /reference-landing\.html|theme\.css/.test(f.location)),
+    JSON.stringify(subRes.filter((f) => f.gate === "HC-1")),
+  );
+  check(
+    "designs/<slug> 子目录传参：真正缺失的 designs/<slug>/missing.md 仍能检出 HC-1",
+    subRes.some((f) => f.rule === "ref-unreachable" && f.location === "designs/ev-charger/missing.md"),
+  );
+  check(
+    "designs/<slug> 子目录传参：HC-9 映射表证据 designs/<slug>/... 正常可达",
+    !subRes.some((f) => f.gate === "HC-9" && f.rule === "mapping-evidence-unreachable"),
+  );
+}
+
 rmSync(vibeRoot, { recursive: true, force: true });
 rmSync(root, { recursive: true, force: true });
 console.log(`\nℹ tests ${pass + fail}\nℹ pass ${pass}\nℹ fail ${fail}`);
