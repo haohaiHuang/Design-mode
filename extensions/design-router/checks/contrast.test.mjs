@@ -89,5 +89,58 @@ check(hex("oklch(100% 0 0)") === "#FFFFFF", "oklch 上界 = #FFFFFF");
   );
 }
 
+// ── Hex alpha 过滤与继承链选择器修正 ────────────────────────────────────────
+{
+  check(parseColor("#FFFFFF00") === null, "8 位透明 hex (#FFFFFF00) 返回 null（不按不透明误判）");
+  check(parseColor("#FFF0") === null, "4 位透明 hex (#FFF0) 返回 null");
+  check(hex("#FFFFFFFF") === "#FFFFFF", "8 位不透明 hex (#FFFFFFFF) 仍正常解析");
+  const alphaOut = runContrastChecks([
+    { path: "alpha.css", kind: "css", content: ".ghost { background: #FFFFFF; color: #FFFFFF00; }" },
+  ]);
+  check(
+    !alphaOut.some((f) => f.rule === "contrast-fail" || f.rule === "ink-on-ink"),
+    "透明 hex 不触发假对比度/ink-on-ink 报错",
+  );
+
+  // 含字母 's' 的简单祖先选择器仍校验继承，但子规则自带 background 时渲染在自身背景上、不继承祖先背景
+  const childOwnBg = runContrastChecks([
+    {
+      path: "own-bg.css",
+      kind: "css",
+      content: ".composer { background: #FFFFFF; }\n.composer button { background: #006FE6; color: #FFFFFF; }",
+    },
+  ]);
+  check(
+    !childOwnBg.some((f) => f.rule === "contrast-fail-inherited"),
+    "子规则自带 background 时不与祖先背景错配成 contrast-fail-inherited",
+  );
+
+  // 真实无自身背景的后代低对比度仍能检出（即使祖先类名含字母 's'）
+  const trueInherited = runContrastChecks([
+    {
+      path: "inh.css",
+      kind: "css",
+      content: ".surface { background: #111111; }\n.surface .title { color: #222222; }",
+    },
+  ]);
+  check(
+    trueInherited.some((f) => f.rule === "contrast-fail-inherited"),
+    "无自身 background 的低对比度后代规则仍检出 contrast-fail-inherited",
+  );
+
+  // 复合选择器 (.card .inner) 不参与简单选择器继承锚匹配（修复 /[\s>+~]/ 双反斜杠笔误）
+  const compoundAnchor = runContrastChecks([
+    {
+      path: "compound.css",
+      kind: "css",
+      content: ".card .inner { background: #000000; }\n.card .inner .title { color: #111111; }",
+    },
+  ]);
+  check(
+    !compoundAnchor.some((f) => f.rule === "contrast-fail-inherited"),
+    "复合选择器 (.card .inner) 被正确排除在简单选择器继承锚外",
+  );
+}
+
 console.log(failed ? `\n❌ ${failed} 条失败` : "\n✅ 全部通过");
 process.exit(failed ? 1 : 0);

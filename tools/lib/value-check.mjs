@@ -12,7 +12,7 @@
  *   · 圆角百分比不判定（50% 胶囊是惯用法，不是档位）；none / full 按枚举关键字接受
  *   · 只扫目标文件自身内容（行号才准）：HTML 的外链样式表请在扫描目录里一并覆盖
  */
-import { grepLines, collectCssVars } from "./types.mjs";
+import { collectCssVars } from "./types.mjs";
 import {
   FONT_SIZES,
   UI_STEPS,
@@ -196,37 +196,53 @@ export function runValueChecks(files) {
     const lines = text.split("\n");
     const add = (group, line, value) => out.push({ group, path: f.path, line, value });
 
-    // ---- 字号 ----
-    for (const ln of grepLines(text, /font-size\s*:\s*[^;}"'\n]+/i)) {
-      const m = lines[ln - 1].match(/font-size\s*:\s*([^;}"'\n]+)/i);
-      if (!m) continue;
-      const raw = clean(m[1]);
-      const value = resolveAll(raw, vars);
-      if (/var\(/i.test(value) || EXPR.test(value) || SKIP_WORD.test(value)) continue;
-      const n = pxOf(value);
-      if (n !== null && FONT_OK.has(n)) continue;
-      add("font", ln, shown(raw, value));
+    // ---- 字号（含单行多声明与 font 简写）----
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!/font(?:-size)?\s*:/i.test(line)) continue;
+      for (const m of line.matchAll(/(?:^|[;{\s"'`])(font-size|font)\s*:\s*([^;}"'\n]+)/gi)) {
+        const prop = m[1].toLowerCase();
+        const raw = clean(m[2]);
+        const value = resolveAll(raw, vars);
+        if (/var\(/i.test(value) || EXPR.test(value)) continue;
+        if (prop === "font-size") {
+          if (SKIP_WORD.test(value)) continue;
+          const n = pxOf(value);
+          if (n !== null && FONT_OK.has(n)) continue;
+          add("font", i + 1, shown(raw, value));
+        } else {
+          if (/^(inherit|initial|unset|revert|revert-layer|caption|icon|menu|message-box|small-caption|status-bar)$/i.test(value)) continue;
+          const noLh = value.replace(/\/\s*[^\s,]+/g, "");
+          const sizeToken = noLh.match(/(?:^|\s)(\d*\.?\d+(?:px|rem|em|pt|vw|vh|%))(?=\s|$)/i)?.[1];
+          if (!sizeToken) continue;
+          const n = pxOf(sizeToken);
+          if (n !== null && FONT_OK.has(n)) continue;
+          add("font", i + 1, shown(raw, sizeToken));
+        }
+      }
     }
 
-    // ---- 圆角 ----
-    for (const ln of grepLines(text, /(?:border-radius|border-(?:top|bottom)-(?:left|right)-radius)\s*:\s*[^;}"'\n]+/i)) {
-      const m = lines[ln - 1].match(/(?:border-radius|border-(?:top|bottom)-(?:left|right)-radius)\s*:\s*([^;}"'\n]+)/i);
-      if (!m) continue;
-      const raw = clean(m[1]);
-      const value = resolveAll(raw, vars);
-      if (/var\(/i.test(value) || EXPR.test(value) || SKIP_WORD.test(value)) continue;
-      const bad = value
-        .split("/")
-        .flatMap((s) => s.trim().split(/\s+/))
-        .filter(Boolean)
-        .find((t) => {
-          const bare = t.toLowerCase();
-          if (bare === "none" || bare === "full" || bare.endsWith("%")) return false;
-          const n = numOf(bare);
-          if (n === null) return true; // 非数值又非关键字（em/rem/ellipse…）：不在枚举上
-          return !RADIUS_OK.has(n);
-        });
-      if (bad !== undefined) add("radius", ln, shown(raw, value));
+    // ---- 圆角（含单行多声明）----
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!/radius\s*:/i.test(line)) continue;
+      for (const m of line.matchAll(/(?:^|[;{\s"'`])(?:border-radius|border-(?:top|bottom)-(?:left|right)-radius)\s*:\s*([^;}"'\n]+)/gi)) {
+        const raw = clean(m[1]);
+        const value = resolveAll(raw, vars);
+        if (/var\(/i.test(value) || EXPR.test(value) || SKIP_WORD.test(value)) continue;
+        const bad = value
+          .split("/")
+          .flatMap((s) => s.trim().split(/\s+/))
+          .filter(Boolean)
+          .find((t) => {
+            const bare = t.toLowerCase();
+            if (bare === "none" || bare === "full" || bare.endsWith("%")) return false;
+            const n = numOf(bare);
+            if (n === null) return true; // 非数值又非关键字（em/rem/ellipse…）：不在枚举上
+            return !RADIUS_OK.has(n);
+          });
+        if (bad !== undefined) add("radius", i + 1, shown(raw, value));
+      }
     }
 
     // ---- 时长与曲线 ----

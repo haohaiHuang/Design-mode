@@ -141,12 +141,45 @@ function collectFiles(target) {
  * 用等长空格替换注释内容以**保持行号不变**，location 仍准确。
  * 只剥 HTML 注释与 CSS 块注释；JS 的 `//` 不剥（会误伤 https:// 这类字符串）。
  */
+function stripJsBlockComments(content) {
+  let out = "";
+  let quote = null;
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    if (quote) {
+      out += ch;
+      if (ch === "\\" && i + 1 < content.length) {
+        out += content[++i];
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+      out += ch;
+      continue;
+    }
+    if (ch === "/" && content[i + 1] === "*") {
+      const end = content.indexOf("*/", i + 2);
+      const stop = end === -1 ? content.length : end + 2;
+      for (let j = i; j < stop; j++) out += content[j] === "\n" ? "\n" : " ";
+      i = stop - 1;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 function stripComments(content, kind) {
   const blank = (s) => s.replace(/[^\n]/g, " ");
   let out = content;
   if (kind === "html") out = out.replace(/<!--[\s\S]*?-->/g, (m) => blank(m));
   if (kind === "html" || kind === "css") {
     out = out.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, (m) => blank(m));
+  } else {
+    out = stripJsBlockComments(out);
   }
   return out;
 }

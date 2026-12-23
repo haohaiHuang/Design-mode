@@ -20,6 +20,7 @@ function parseHex(h        )             {
   let s = h.replace(/^#/, "");
   if (s.length === 3 || s.length === 4) s = s.split("").map((c) => c + c).join("");
   if (s.length !== 6 && s.length !== 8) return null;
+  if (s.length === 8 && parseInt(s.slice(6, 8), 16) < 255) return null;
   const r = parseInt(s.slice(0, 2), 16);
   const g = parseInt(s.slice(2, 4), 16);
   const b = parseInt(s.slice(4, 6), 16);
@@ -296,12 +297,14 @@ export function runContrastChecks(files             )            {
     // 继承配对（新增）：规则 A 有背景且自身无 color（或已配对），规则 B 选择器含 A 的完整单元且有 color → 配对
     const bgRules = rules
       .map((r) => ({ rule: r, bg: pickColor(r.decls, "background-color", vars) ?? pickColor(r.decls, "background", vars) }))
-      .filter((x) => x.bg && x.rule.selector && !/[\\s>+~]/.test(x.rule.selector.trim())); // 仅简单选择器（单元素）作背景锚
+      .filter((x) => x.bg && x.rule.selector && !/[\s>+~]/.test(x.rule.selector.trim())); // 仅简单选择器（单元素）作背景锚
     for (const a of bgRules) {
       const bg = parseColor(a.bg );
       if (!bg || a.bg .toLowerCase().includes("rgba(")) continue; // 半透明背景混合未知，跳过
       for (const b of rules) {
         if (b.selector === a.rule.selector || !isDescendantContext(a.rule.selector.trim(), b.selector.trim())) continue;
+        // 子规则自身声明了背景时渲染在自己的背景上（已在上层同规则配对中检查），不继承祖先背景
+        if (pickColor(b.decls, "background-color", vars) || pickColor(b.decls, "background", vars)) continue;
         const colorStr = pickColor(b.decls, "color", vars);
         if (!colorStr) continue;
         const fg = parseColor(colorStr);

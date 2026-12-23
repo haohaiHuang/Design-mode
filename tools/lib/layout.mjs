@@ -280,12 +280,45 @@ export function runLayoutChecks(files             )            {
     // shortcut: 属性值里含 '>' 的极端写法（如 data-x="a>b" 后接 class="hero"）会匹配不到；
     //           真实页面极少这么写，等真出现漏报再换解析器。
     {
+      const findClosing = (html, innerStart, tag, maxLen = 8000) => {
+        const scanEnd = Math.min(html.length, innerStart + maxLen);
+        const tagRe = new RegExp(`<(\\/)?${tag}\\b[^>]*>`, "gi");
+        tagRe.lastIndex = innerStart;
+        let depth = 1;
+        let m;
+        while ((m = tagRe.exec(html)) && m.index < scanEnd) {
+          if (m[1]) {
+            depth--;
+            if (depth === 0) return m.index;
+          } else if (!m[0].endsWith("/>")) {
+            depth++;
+          }
+        }
+        return -1;
+      };
       const raw = f.content || "";
-      const heroBlock = raw.match(/<(section|div|header)[^>]*(?:class|id)\s*=\s*["'][^"']*(?:hero|banner|masthead)[^"']*["'][^>]*>([\s\S]{0,4000}?)<\/(?:section|div|header)>/i);
-      if (heroBlock) {
-        // 剥离交互控件（表单/按钮/选择器/导航/标签）与非可见块，避免把找桩表单、筛选芯片算入 Hero 叙事词数
-        let cleaned = heroBlock[2];
-        const STRIP_CONTROLS = /<(style|script|svg|form|nav|button|select|label|textarea|datalist)\b[^>]*>[\s\S]*?<\/\1>/gi;
+      const start = /<(section|div|header)\b[^>]*(?:class|id)\s*=\s*["'][^"']*(?:hero|banner|masthead)[^"']*["'][^>]*>/i.exec(raw);
+      let heroInner = null;
+      if (start) {
+        const tag = start[1].toLowerCase();
+        const innerStart = start.index + start[0].length;
+        const closeIdx = findClosing(raw, innerStart, tag);
+        heroInner = closeIdx >= 0 ? raw.slice(innerStart, closeIdx) : raw.slice(innerStart, Math.min(raw.length, innerStart + 8000));
+      }
+      if (heroInner !== null) {
+        // 剥离交互控件、CTA 按钮链接、内嵌标本/预览组件与非可见块，只统计 Hero 叙事正文词数
+        let cleaned = heroInner;
+        const PREVIEW_TAG = /<(div|aside|section|figure)\b[^>]*(?:specimen|mockup|preview|widget)[^>]*>/i;
+        for (;;) {
+          const pm = PREVIEW_TAG.exec(cleaned);
+          if (!pm) break;
+          const innerAt = pm.index + pm[0].length;
+          const closeAt = findClosing(cleaned, innerAt, pm[1].toLowerCase(), 8000);
+          if (closeAt < 0) break;
+          const closeEnd = cleaned.indexOf(">", closeAt);
+          cleaned = cleaned.slice(0, pm.index) + " " + cleaned.slice(closeEnd >= 0 ? closeEnd + 1 : closeAt);
+        }
+        const STRIP_CONTROLS = /<(style|script|svg|form|nav|button|select|label|textarea|datalist|figure)\b[^>]*>[\s\S]*?<\/\1>|<a\b[^>]*class\s*=\s*["'][^"']*(?:btn|button|cta)[^"']*["'][^>]*>[\s\S]*?<\/a>/gi;
         let prev;
         do {
           prev = cleaned;

@@ -120,6 +120,15 @@ const page = (css) => ({ path: "a.html", kind: "html", content: `<style>\n${css}
     gates(hero(heroWithControls), "56").length === 0,
     "gate 56 剥离 <form>/<button>/<select>/<nav>/<label> 控件文本后不误报",
   );
+  // 嵌套同名/异名容器不提前截断 Hero，且内嵌 preview/CTA 不算叙事文案
+  check(
+    gates(hero(`<div class="badge">New</div><p>${"word ".repeat(40)}</p>`), "56").length === 1,
+    "gate 56 遇内嵌 </div> 不提前截断，仍检出超长正文",
+  );
+  check(
+    gates(runLayoutChecks([page(`<div class="hero"><div class="badge">New</div><h1>Fast</h1><p>Short copy.</p><a class="btn" href="#start">Get Started Today Now</a><div class="specimen-shell"><p>${"word ".repeat(35)}</p></div></div>`)]), "56").length === 0,
+    "gate 56 嵌套 div hero 中 CTA 按钮与预览标本卡不计入叙事词数",
+  );
 }
 
 // ---- gate 51：项目级 CSS 汇总判定（不再孤立扫描 .js 模板字符串导致误报）----

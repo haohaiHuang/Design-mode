@@ -163,4 +163,30 @@ check(again.out === off.out, "V-4 同输入两次输出字节相同（确定性�
   );
 }
 
+// ───────────────────────── V-7：单行多声明与 font 简写 ─────────────────────────
+{
+  const tmp = mkdtempSync(join(tmpdir(), "vc-shorthand-"));
+  try {
+    const cssPath = join(tmp, "mixed.css");
+    writeFileSync(
+      cssPath,
+      [
+        ".a{font-size:16px}.b{font-size:17px}",
+        ".r{border-radius:6px}.r2{border-radius:5px}",
+        ".bad{font:700 17px/1.2 sans-serif}",
+        ".ok{font:700 16px/23px sans-serif}",
+        ".sys{font:inherit}",
+      ].join("\n"),
+    );
+    const res = run(cssPath, "--json");
+    const parsed = JSON.parse(res.out);
+    check(res.code === 1 && parsed.findings.length === 3, `V-7 检出单行多声明与 font 简写越界（实际 ${parsed.findings.length} 处）`);
+    check(parsed.findings.some((f) => f.group === "font" && f.line === 1 && f.value === "17px"), "V-7 捕获同行第二个 font-size: 17px");
+    check(parsed.findings.some((f) => f.group === "radius" && f.line === 2 && f.value === "5px"), "V-7 捕获同行第二个 border-radius: 5px");
+    check(parsed.findings.some((f) => f.group === "font" && f.line === 3 && /17px/.test(f.value)), "V-7 捕获 font 简写 17px 且不误报 line-height 23px 或 font: inherit");
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 process.exit(failed ? 1 : 0);

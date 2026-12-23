@@ -8,6 +8,7 @@ cli({
   name: "kit",
   usage,
   flags: ["query", "slice"],
+  booleanFlags: ["slice"],
   run: (pos, opts) =>
     runKit({
       id: pos[0],

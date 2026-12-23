@@ -106,9 +106,35 @@ check(tokens.includes("四要素") && tokens.includes("--bg:") && tokens.include
   const expOut = await run("design_tokens", { bucket: "minimal", format: "shadcn", tone: "expressive" });
   check(expOut.includes("--shadow-expressive:") && expOut.includes("--font-display:"), "design_tokens 支持 shadcn 完整栈与 tone=expressive");
 
-  // design_kit：3.0 内置产品套件匹配与切片
+  // design_kit：3.0 内置产品套件匹配与切片 + CLI `--slice <kit-id>` 开关不吞参数
   const kitHit = await run("design_kit", { query: "iOS 打卡记账手机 App", slice: true });
   check(kitHit.includes("mobile-app") && kitHit.includes("<!doctype html>"), "design_kit 命中 mobile-app 并返回黄金切片");
+  {
+    const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+    const kitCli = spawnSync(process.execPath, [join(repoRoot, "tools/kit.mjs"), "--slice", "mobile-app"], {
+      encoding: "utf8",
+      cwd: repoRoot,
+    });
+    check(
+      kitCli.status === 0 && kitCli.stdout.includes("mobile-app") && kitCli.stdout.includes("<!doctype html>"),
+      "kit.mjs --slice mobile-app 开关不吞位置参数",
+    );
+
+    // JS/TS /* ... */ 块注释剥离（gate 10 假阳性守卫）与字符串保留
+    const jsDir = mkdtempSync(join(tmpdir(), "dr-js-comment-"));
+    try {
+      const okJs = join(jsDir, "ok.ts");
+      const strJs = join(jsDir, "str.ts");
+      writeFileSync(okJs, `/* 禁止使用 transition: all 与 transition-all */\nexport const x = 1;\n`);
+      writeFileSync(strJs, `export const cls = "transition: all 0.2s";\n`);
+      const rOk = spawnSync(process.execPath, [join(repoRoot, "tools/audit.mjs"), "--json", okJs], { encoding: "utf8" });
+      const rStr = spawnSync(process.execPath, [join(repoRoot, "tools/audit.mjs"), "--json", strJs], { encoding: "utf8" });
+      check(!JSON.parse(rOk.stdout).findings.some((f) => f.gate === "10"), "audit 剥离 .ts 内 /* ... */ 块注释，不误报 gate 10");
+      check(JSON.parse(rStr.stdout).findings.some((f) => f.gate === "10"), "audit 仍保留真实字符串中的 backdrop-filter 检出");
+    } finally {
+      rmSync(jsDir, { recursive: true, force: true });
+    }
+  }
 
   // design_diversity：2 桶 3 资源 PASS + dataviz 不算桶 FAIL
   const div2Buckets = await run("design_diversity", {

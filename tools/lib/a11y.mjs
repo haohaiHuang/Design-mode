@@ -43,14 +43,21 @@ function openTags(content        , tagNames        )                            
 
 export function runA11yChecks(files             )            {
   const findings            = [];
+  const isCssFile = (f) => f.kind === "css" || /\.(css|scss|less)$/i.test(f.path);
+  const projectCss = files.filter(isCssFile).map((f) => f.content).join("\n");
+  const allCssText = [
+    projectCss,
+    ...files.filter((f) => f.kind === "html").map((f) => extractCss(pageText(f), f.path, f.kind) ?? ""),
+  ].join("\n");
 
   for (const f of files) {
     const c = f.content;
+    const scopeText = f.kind === "html" ? `${pageText(f)}\n${projectCss}` : `${pageText(f)}\n${allCssText}`;
     const hasInteractive = /<(button|a\b|input|select|textarea|summary|label\b)/i.test(c);
 
     // ---- gate 26: 交互元素缺 :focus-visible（启发式：有交互元素但无任何 focus-visible 规则；
-    //      页面级：外链样式表里写了也算有）----
-    if (hasInteractive && !/:focus-visible/.test(pageText(f))) {
+    //      页面级与工程级 CSS 汇总判定，支持拆分样式表）----
+    if (hasInteractive && !/:focus-visible/.test(scopeText)) {
       findings.push({
         gate: "26",
         rule: "missing-focus-visible",
@@ -60,9 +67,9 @@ export function runA11yChecks(files             )            {
       });
     }
 
-    // ---- gate 27: 动效缺 prefers-reduced-motion ----
+    // ---- gate 27: 动效缺 prefers-reduced-motion（工程级 CSS 汇总判定，支持拆分样式表）----
     const hasMotion = /@keyframes|animation\s*:|transition\s*:/.test(c);
-    if (hasMotion && !/prefers-reduced-motion/.test(c)) {
+    if (hasMotion && !/prefers-reduced-motion/.test(scopeText)) {
       findings.push({
         gate: "27",
         rule: "missing-reduced-motion",
@@ -72,18 +79,15 @@ export function runA11yChecks(files             )            {
       });
     }
 
-    // ---- gate 33: svg 缺 aria ----
-    for (const ln of grepLines(c, /<svg\b/i)) {
-      const line = c.split("\n")[ln - 1];
-      const tagEnd = c.indexOf(">", c.indexOf("<svg", ln === 1 ? 0 : c.split("\n").slice(0, ln - 1).join("\n").length) + 1);
-      void tagEnd;
-      if (!/aria-label|aria-hidden|role="img"/.test(line)) {
+    // ---- gate 33: svg 缺 aria（元素级扫描，支持跨行 <svg\n aria-hidden="true">）----
+    for (const tag of openTags(c, "svg")) {
+      if (!/aria-label|aria-hidden|role=["']img["']/i.test(tag.attrs)) {
         findings.push({
           gate: "33",
           rule: "svg-missing-aria",
           severity: "warn",
           message: "<svg> 缺 aria-label 或 aria-hidden=\"true\"。装饰性 SVG 必须显式隐藏或命名。",
-          location: loc(f.path, ln),
+          location: loc(f.path, tag.line),
         });
       }
     }

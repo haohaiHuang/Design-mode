@@ -209,6 +209,18 @@ check("HC-9 对『项目搜不到的实现物』只报 warn",
   hc9Of(F9).some((f) => f.rule === "mapping-claim-unverified" && f.severity === "warn"),
   JSON.stringify(hc9Of(F9).map((f) => f.message)));
 
+// 目标项目已有实现为 —、仅填「等价实现」含新组件名与色值 (#F8FAFD) 时不误报未核验
+writeDecision([
+  ...specHead,
+  "| 元素 | 语义角色 | 目标项目已有实现 | 等价实现 | 状态 | 证据 |",
+  "| --- | --- | --- | --- | --- | --- |",
+  "| 顶部指标卡 | 指标摘要 | — | NewCard (#F8FAFD) | default | reference-x.html:1 |",
+]);
+const F9b = runHandoffChecks({ designsDir: designs, projectDir: project });
+check("HC-9 仅填「等价实现」且已有实现为 — 时不误报 mapping-claim-unverified",
+  !hc9Of(F9b).some((f) => f.rule === "mapping-claim-unverified"),
+  JSON.stringify(hc9Of(F9b).map((f) => f.message)));
+
 // 正文提到「§5 开发交接规格」但没有 §5 标题 → 不判（避免交叉引用误报）
 writeDecision([
   "# DECISION.md",

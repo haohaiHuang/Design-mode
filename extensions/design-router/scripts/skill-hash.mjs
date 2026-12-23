@@ -26,6 +26,8 @@ export function skillTreeHash(skillDir) {
   const walk = (d, acc = []) => {
     for (const e of readdirSync(d).sort()) {
       if (JUNK_DIR.has(e) || isJunk(e)) continue;
+      // install-design-router.sh 会在共享技能目录顶层写入跨平台 tools/ 副本；排除该分发副本，保证仓库与安装副本指纹一致
+      if (d === skillDir && e === "tools") continue;
       const p = join(d, e);
       if (statSync(p).isDirectory()) walk(p, acc);
       else acc.push(p);

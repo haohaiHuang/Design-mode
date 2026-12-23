@@ -96,4 +96,24 @@ check(drA4("u.html", `<DIV ONCLICK="go()">Go</DIV>`).a4 === 1, "DR-A4 大小写�
 check(drA4("d.html", `<div data-onclick="go()">Go</div>`).a4 === 0, "DR-A4 不把 `data-onclick` 当事件绑定（假阳性守卫）");
 check(drA4("r.html", `<div role="button" tabindex="0" onclick="go()">Go</div>`).a4 === 0, "DR-A4 分工不变：role+tabindex 降级为可键盘到达（只报 CS-2）");
 
+// ---- gate 26 / 27 跨文件 CSS 聚合 & gate 33 跨行 <svg> ----
+{
+  const splitOk = runA11yChecks([
+    { path: "index.html", kind: "html", content: `<button>Go</button><svg\n  class="ic"\n  aria-hidden="true"\n><path d="M0 0"/></svg>` },
+    { path: "src/anim.css", kind: "css", content: `.fade { transition: opacity 120ms ease; }` },
+    { path: "src/a11y.css", kind: "css", content: `button:focus-visible { outline: 2px solid blue; }\n@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }` },
+  ]);
+  check(!splitOk.some((f) => f.gate === "26"), "gate 26：工程 CSS 含 :focus-visible 时不误报 HTML");
+  check(!splitOk.some((f) => f.gate === "27"), "gate 27：同工程另一 CSS 含 prefers-reduced-motion 时不误报动画 CSS");
+  check(!splitOk.some((f) => f.gate === "33"), "gate 33：跨行 <svg\\n aria-hidden=\"true\"> 不误报");
+
+  const splitBad = runA11yChecks([
+    { path: "index.html", kind: "html", content: `<button>Go</button><svg\n  class="ic"\n  viewBox="0 0 24 24"\n><path d="M0 0"/></svg>` },
+    { path: "src/anim.css", kind: "css", content: `.fade { transition: opacity 120ms ease; }` },
+  ]);
+  check(splitBad.some((f) => f.gate === "26"), "gate 26：工程确实无 :focus-visible 时仍检出");
+  check(splitBad.some((f) => f.gate === "27"), "gate 27：工程确实无 prefers-reduced-motion 时仍检出");
+  check(splitBad.some((f) => f.gate === "33" && f.location === "index.html:1"), "gate 33：跨行无 aria 属性的 <svg> 仍报在起始行");
+}
+
 process.exit(failed ? 1 : 0);

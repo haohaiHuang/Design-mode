@@ -71,19 +71,22 @@ export function runCheatChecks(files             )            {
 
     // ---- 4. 文本元素固定宽高 ----
     const blocks = c.split(/}/);
-    blocks.forEach((block, bi) => {
+    let lineOffset = 1;
+    for (const block of blocks) {
       const sel = (block.split("{")[0] || "").trim();
-      if (!isTextSelector(sel)) return;
-      if (/(^|[;{]\s*)(width|height)\s*:\s*\d+(px|rem|em|vw|%)/i.test(block)) {
+      const dm = block.match(/(^|[;{]\s*)(width|height)\s*:\s*\d+(px|rem|em|vw|%)/i);
+      if (dm && isTextSelector(sel)) {
+        const hitLine = lineOffset + block.slice(0, dm.index + dm[1].length).split("\n").length - 1;
         findings.push({
           gate: "CS-4",
           rule: "fixed-size-text",
           severity: "warn",
           message: `文本元素 ${sel.slice(0, 40)} 设了固定宽/高。文本容器用 min/max + 自然流，禁固定尺寸（长内容会溢出/截断）。`,
-          location: loc(f.path, bi + 1),
+          location: loc(f.path, hitLine),
         });
       }
-    });
+      lineOffset += block.split("\n").length - 1;
+    }
 
     // ---- 5. :hover 未包 @media (hover: hover) ----
     if (/:hover\s*[,{]/.test(c) && !/@media\s*\(hover:\s*hover\)/.test(c)) {

@@ -121,4 +121,12 @@ check(ct.length === 2, `<style> 块与行内 style 同判（实际 ${ct.length} 
   );
 }
 
+// ---- 回归：CS-4 报告真实文件行号（而非 CSS 块序号 bi + 1）----
+{
+  const lines = Array.from({ length: 8 }, (_, i) => `/* line ${i + 1} */`).join("\n");
+  const csLine = runCheatChecks([{ path: "a.css", kind: "css", content: `${lines}\n.title {\n  width: 240px;\n}` }]);
+  const cs4 = csLine.find((f) => f.gate === "CS-4");
+  check(cs4?.location === "a.css:10", `CS-4 命中真实行号 a.css:10（实际 ${cs4?.location}）`);
+}
+
 process.exit(failed ? 1 : 0);

@@ -710,6 +710,7 @@ export function runHandoffChecks(opts = {}) {
       const idxElem = h.findIndex((c) => /元素|区块|区域/.test(c));
       const idxEvid = h.findIndex((c) => /证据|依据/.test(c));
       const implIdx = h.map((c, i) => (/实现|组件/.test(c) ? i : -1)).filter((i) => i >= 0);
+      const existingIdx = implIdx.filter((i) => !/等价|新增|新建/.test(h[i]));
       const idxState = h.findIndex((c) => /状态/.test(c));
       if (implIdx.length === 0) {
         findings.push({
@@ -805,12 +806,14 @@ export function runHandoffChecks(opts = {}) {
             });
           }
         }
-        // 声称「目标项目已有实现」→ 项目里应当真能搜到；搜不到是 warn（可能来自生成物或别名）
-        if (projText && implVals.length > 0) {
+        // 声称「目标项目已有实现」→ 项目里应当真能搜到（等价/新增列不要求项目里预先存在）
+        const existingVals = existingIdx.map(at).filter((v) => v && v.trim() && v.trim() !== "—" && v.trim() !== "-");
+        if (projText && existingVals.length > 0) {
           const names = new Set();
-          for (const v of implVals) {
-            for (const x of v.match(/\b[A-Z][A-Za-z0-9]{2,}\b/g) || []) names.add(x);
-            for (const x of v.match(/\.[a-z][a-z0-9-]{2,}/g) || []) names.add(x);
+          for (const v of existingVals) {
+            const noHex = v.replace(/#[0-9a-fA-F]{3,8}\b/g, " ");
+            for (const x of noHex.match(/\b[A-Z][A-Za-z0-9]{2,}\b/g) || []) names.add(x);
+            for (const x of noHex.match(/\.[a-z][a-z0-9-]{2,}/g) || []) names.add(x);
           }
           const absent = [...names].filter((n) => !projText.includes(n));
           if (names.size > 0 && absent.length === names.size) {
