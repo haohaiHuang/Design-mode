@@ -1,5 +1,5 @@
 {
-  "generated": "ab5aaface5ca",
+  "generated": "dd27757037f9",
   "source": "skills/design-mode/references/registry.md",
   "resources": [
     {
@@ -1185,7 +1185,7 @@
       "quality": "未评估"
     },
     {
-      "name": "设计研究 UX 方法（design-research 组 12 个已装：affinity-diagram / card-sort-analysis / diary-study-plan / empathy-map / interview-script / jobs-to-be-done / journey-map / research-repository / summarize-interview / survey-design / usability-test-plan / user-persona；上游共 14，未装 behavioural-analytics / qual-quant-triangulation）",
+      "name": "设计研究 UX 方法（design-research 组 12 个，2026-12-09 已从 pi 删除、当前未装：affinity-diagram / card-sort-analysis / diary-study-plan / empathy-map / interview-script / jobs-to-be-done / journey-map / research-repository / summarize-interview / survey-design / usability-test-plan / user-persona；上游共 14，未装 behavioural-analytics / qual-quant-triangulation）",
       "role": "V",
       "form": "规则",
       "level": "主",

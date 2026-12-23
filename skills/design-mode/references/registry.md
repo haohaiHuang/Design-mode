@@ -194,7 +194,7 @@
 | huashu 5 维评审（设计成品多维度审查） | 规则 | 主 | 网页 / 通用 | → Kami 三查 + 人工评审 | `https://github.com/alchaincyf/huashu-design`（5 维评审章节） |
 | Zine 风格一致性自检（对照选定风格族的色板/质感/排版核对） | 规则 | 次 | 海报 / 杂志 | → 人工对照 style-families.md | 本地 `~/Desktop/Design/zine-style-references/style-families.md` |
 | design-qa-checklist（UI QA 清单） | 规则 | 主 | APP（交互可用性） | → 手动过导航/状态/反馈三问 | skill 仓库 `https://github.com/Owl-Listener/designer-skills`（子技能 `design-ops/skills/design-qa-checklist/`） |
-| 设计研究 UX 方法（design-research 组 12 个已装：affinity-diagram / card-sort-analysis / diary-study-plan / empathy-map / interview-script / jobs-to-be-done / journey-map / research-repository / summarize-interview / survey-design / usability-test-plan / user-persona；上游共 14，未装 behavioural-analytics / qual-quant-triangulation） | 规则 | 主 | APP / 网页（UX 调研） | → 手动走方法步骤 | 同上仓库 `https://github.com/Owl-Listener/designer-skills` 的 `design-research/skills/`（slug `design-research-methods`） |
+| 设计研究 UX 方法（design-research 组 12 个，2026-12-09 已从 pi 删除、当前未装：affinity-diagram / card-sort-analysis / diary-study-plan / empathy-map / interview-script / jobs-to-be-done / journey-map / research-repository / summarize-interview / survey-design / usability-test-plan / user-persona；上游共 14，未装 behavioural-analytics / qual-quant-triangulation） | 规则 | 主 | APP / 网页（UX 调研） | → 手动走方法步骤 | 同上仓库 `https://github.com/Owl-Listener/designer-skills` 的 `design-research/skills/`（slug `design-research-methods`） |
 | logo-generator 图形质量底线（元素 ≤5-6 / 留白 ≥40% / 线宽 2.5-4px / 单焦点 / 缩放 16-512） | 规则 | 次 | logo / App Icon / 品牌图形 | → 上游仓库 → 原则人工应用 | 源 `https://github.com/op7418/logo-generator-skill`（`references/design_patterns.md` Part 0 + Part 4）；不可达时读本地存档 `~/Desktop/Design/logo-generator-references/design_patterns.md` |
 | hallmark slop-test 58 gates（去 AI 味**验收**：视觉/结构/动效/多样性/布局安全/排版/输入态/对比度/导航页脚/诚实文案/chrome/token 纪律/响应式非谈判项） | 规则 | 次 | 网页 / 通用（产出后校验；机器可判定子集已由 design_audit 合并执行，pi/DSH 同源） | → 本地 `references/slop-test.md` 直读（基线见 MIRROR.md） | 上游 `https://github.com/nutlope/hallmark`；本地抄本 `references/slop-test.md`（见 MIRROR.md）；机器子集 `https://github.com/haohaiHuang/Design-mode`（`tools/lib/`） |
 | kill-ai-slop 反 AI slop 检测 patterns 转译（KS-* 子集：cozy 暖洗色 / 默认语义彩虹 / 单色状态框 / 衬线乱入 UI / AI 文案腔（含中文词组）；补 hallmark 58 gates 未机器化/未覆盖的 tells；与 gates 重合部分（渐变/卡中卡/编造指标等）不转译） | 规则 | 次 | 网页 / 通用（产出后校验；机器子集 KS-* 已并入反 slop 机器扫描——命中为 warn 级疑似，需人工 Triage；品牌/编辑语境可豁免） | → 无（机器直接执行）→ 模型按环节 4 Triage 确认 | 官网 `https://killaislop.com/`（含多语言 slop 图鉴）；仓库 `https://github.com/yetone/kill-ai-slop`（`skill/references/detection.md`，Apache-2.0）；机器子集 `https://github.com/haohaiHuang/Design-mode`（`tools/lib/kill-slop.mjs`，转译取舍见文件头注释） |
@@ -208,7 +208,7 @@
 | R·海报场景·主 | 已有 Zine 风格库 | 无缺 | — |
 | R·杂志场景·主 | 已有 Zine 风格库 | 无缺 | — |
 | R·Mac 场景·主 | refero 已覆盖（2000+ 产品含桌面） | 无缺 | — |
-| R·UX 研究方法 | ✅ 已补（design-research 组 12 个方法，上游 14） | 待评估：缺 2 个（量化侧） | behavioural-analytics / qual-quant-triangulation |
+| R·UX 研究方法 | ❌ 已移除（2026-12-09 从 pi 删掉这 12 个；需要时按上游 `Owl-Listener/designer-skills` 重装） | 待评估：缺 2 个（量化侧） | behavioural-analytics / qual-quant-triangulation |
 | R·跳册引用（技能 description 指向未安装的技能，5 处） | ✅ 已核查 | 4 处不装、按方法手工执行；**handoff-spec 已内化为 `designs/DECISION.md` §5 开发交接规格**（2026-09-30 定，不装独立技能） | ux-strategy: information-architecture / experience-map；prototyping-testing: user-flow-diagram / test-scenario；design-ops: handoff-spec——注意与 matt-pocock 的 `handoff` 同名不同能力（后者把**对话**交给下一个 agent，`disable-model-invocation: true`，程序侧仅 `/skill:handoff` 手动调） |
 | C·APP 场景·约束模板 | ✅ 已补（design-md-skill：Google spec 生成器，支持 --no-figma） | 无缺 | — |
 | V·APP 场景·校验 | ✅ 已补（design-qa-checklist） | 无缺 | — |
@@ -218,7 +218,7 @@
 
 | 资源 | 裁定 |
 | --- | --- |
-| Owl-Listener/designer-skills | ✅ 精选安装（非同型全装，只取缺口子技能）：design-qa-checklist + design-research 组 12 个（上游 14；未取 behavioural-analytics / qual-quant-triangulation） |
+| Owl-Listener/designer-skills | ✅ 精选安装（非同型全装，只取缺口子技能）：design-qa-checklist + design-research 组 12 个（**这 12 个方法已于 2026-12-09 从 pi 删除，design-qa-checklist 保留**；上游 14，未取 behavioural-analytics / qual-quant-triangulation） |
 | s-a-s-k-i-a/design-md-skill | ✅ 安装（Google spec 生成器，替代 wenyen-hsu 版）；其 SKILL.md 在仓库根，无 `skills/` 目录，settings.json 的 packages 机制收不到（`collectManifestFiles` 只扫 `<pkg>/skills/`），加 filter 也无效，**需手动分发（本机装法见私有清单仓）**；已修 `${CLAUDE_SKILL_DIR}` 为该技能内相对路径 |
 | op7418/guizang-ppt-skill | ✅ 安装（B3·环节 3 网页 PPT 主路径）；同样根级 SKILL.md，**需手动挂载（本机装法见私有清单仓）**：保留 packages 登记仅供 `pi update` 刷新缓存 |
 | wenyen-hsu/design-md-skill | ⛔ 不装（无 SKILL.md + Figma 依赖，已被 s-a-s-k-i-a 版替代） |
