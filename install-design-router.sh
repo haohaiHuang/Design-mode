@@ -39,14 +39,14 @@ rsync -a --delete "$SRC/skills/design-mode/" "$SHARED_DR/"
 mkdir -p "$SHARED_DR/tools"
 rsync -a --delete "$SRC/tools/" "$SHARED_DR/tools/"
 ln -sfn ../../../.agents/skills/design-mode "$PI_DR"
-echo "   ✓ 共享层：$SHARED_DR（含 kits/ 与零依赖 tools/）"
+echo "   ✓ 共享层：${SHARED_DR}（含 kits/ 与零依赖 tools/）"
 echo "   ✓ pi 软链：$PI_DR -> ~/.agents/skills/design-mode"
 
 OLD_SHARED="$HOME/.agents/skills/design-references"
 OLD_PI="$HOME/.pi/agent/skills/design-references"
 for old in "$OLD_SHARED" "$OLD_PI"; do
   if [ -e "$old" ] || [ -L "$old" ]; then
-    echo "   ⚠️ 发现旧名残留：$old（改名前的 design-references），确认无用后请手动清理：rm -rf \"$old\""
+    echo "   ⚠️ 发现旧名残留：${old}（改名前的 design-references），确认无用后请手动清理：rm -rf \"$old\""
   fi
 done
 
